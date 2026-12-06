@@ -71,14 +71,9 @@ jobs:
           fi
           chmod 644 ~/.ssh/known_hosts
 
-          tar -C build -czf - . | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" '
-            set -eu
-            mkdir -p ~/dev
-            STAGE=$(mktemp -d ~/dev.stage.XXXXXX)
-            trap "rm -rf \"$STAGE\"" EXIT
-            tar -xzf - -C "$STAGE"
-            chmod -R a+rX "$STAGE"
-            find ~/dev -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-            find "$STAGE" -mindepth 1 -maxdepth 1 -exec mv -t ~/dev {} +
-            chmod 755 ~/dev
-          '
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" \
+            'mkdir -p ~/dev && chmod 755 ~/dev'
+
+          rsync -avz --delete-after --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+            -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT} -o BatchMode=yes" \
+            build/ "${SSH_USER}@${SSH_HOST}:~/dev/"
