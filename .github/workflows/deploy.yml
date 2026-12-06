@@ -1,4 +1,4 @@
-name: Build and Deploy Static Site
+name: Build and Deploy
 
 on:
   push:
@@ -45,7 +45,7 @@ jobs:
           test -f build/index.html
           test -f build/404.html
 
-      - name: Deploy static build to changi
+      - name: Deploy static build
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
