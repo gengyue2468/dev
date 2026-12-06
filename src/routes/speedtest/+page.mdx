@@ -1,0 +1,23 @@
+---
+title: Speedtest
+description: Direct browser-to-Cloudflare edge latency, download, and upload throughput test.
+---
+
+<script lang="ts">
+	import SpeedtestWidget from './SpeedtestWidget.svelte';
+</script>
+
+# Speedtest
+
+Direct browser-to-Cloudflare edge measurements. No backend proxy, no background traffic, and no analytics submission.
+
+<SpeedtestWidget />
+
+## Methodology
+
+| Stage | Detail |
+| --- | --- |
+| `Latency` | Warmed zero-byte probes to Cloudflare edge, reporting median TTFB and jitter |
+| `Throughput` | Time-weighted 4s sliding window after a 1.5s warmup, settling early once within 4.5% |
+| `Loaded ping` | Independent zero-byte probes sampled during active download and upload transfers |
+| `Safety` | Capped at 256 MiB payload budget per direction with automatic concurrency backoff |

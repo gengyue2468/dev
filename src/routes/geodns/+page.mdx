@@ -1,0 +1,35 @@
+---
+title: GeoDNS
+description: A configurable GeoDNS routing policy for Bunny Scriptable DNS records.
+---
+
+# GeoDNS
+
+A configurable GeoDNS routing policy built for [Bunny Scriptable DNS](https://docs.bunny.net/dns/scriptable/introduction) records. Source code is available on [GitHub](https://github.com/gengyue2468/geodns).
+
+## Routing priority
+
+Incoming DNS queries are evaluated in strict order from most specific to fallback:
+
+| Order | Rule |
+| --- | --- |
+| `01` | IP / CIDR match |
+| `02` | ASN match |
+| `03` | Country match (supports grouped country arrays) |
+| `04` | Default target |
+
+Client location resolves from a valid [EDNS Client Subnet (ECS)](https://datatracker.ietf.org/doc/html/rfc7871) first, falling back to the resolver IP and Bunny's built-in geolocation.
+
+## Templates
+
+| File | Purpose |
+| --- | --- |
+| [`template.js`](https://github.com/gengyue2468/geodns/blob/main/template.js) | Generic base GeoDNS policy template |
+| [`examples/cn.template.js`](https://github.com/gengyue2468/geodns/blob/main/examples/cn.template.js) | Mainland China split-routing example |
+| [`examples/multi-region.template.js`](https://github.com/gengyue2468/geodns/blob/main/examples/multi-region.template.js) | Multi-region routing with shared country groups |
+
+## Usage
+
+Copy `template.js` or one of the examples, fill in your targets and CIDR / ASN / country rules at the top of the file, and attach the script to a [Bunny Scriptable DNS](https://docs.bunny.net/dns/scriptable/introduction) record.
+
+You can temporarily set `debugHost` to inspect routing decisions via TXT diagnostics—remember to clear it once troubleshooting is complete.

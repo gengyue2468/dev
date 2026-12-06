@@ -1,0 +1,93 @@
+{
+	"site": "dev.gy.run",
+	"intro": {
+		"prefix": "Discover small toys and experimental tools currently being built by ",
+		"author": {
+			"name": "gengyue",
+			"href": "https://www.gengyue.dev/?utm_source=dev.gy.run"
+		},
+		"suffix": "."
+	},
+	"groups": [
+		{
+			"category": "Media",
+			"items": [
+				{
+					"name": "Spotify Share",
+					"note": "Music",
+					"href": "/spotify/share"
+				}
+			]
+		},
+		{
+			"category": "Web",
+			"items": [
+				{
+					"name": "Viewview",
+					"note": "Scraper",
+					"href": "/viewview"
+				},
+				{
+					"name": "HUST Chifan",
+					"note": "Dining",
+					"href": "https://chifan.huster.fun"
+				}
+			]
+		},
+		{
+			"category": "Network",
+			"items": [
+				{
+					"name": "Smokeping.uk",
+					"note": "SmokePing",
+					"href": "https://smokeping.uk/?utm_source=dev.gy.run"
+				},
+				{
+					"name": "Speedtest",
+					"note": "Bandwidth",
+					"href": "/speedtest"
+				},
+				{
+					"name": "GeoDNS",
+					"note": "Routing",
+					"href": "/geodns"
+				}
+			]
+		}
+	],
+	"elsewhere": {
+		"title": "Discover elsewhere",
+		"groups": [
+			{
+				"category": "Sites",
+				"items": [
+					{
+						"name": "gengyue.dev",
+						"note": "Webpage",
+						"href": "https://www.gengyue.dev/?utm_source=dev.gy.run"
+					},
+					{
+						"name": "v-ps.net",
+						"note": "VPS",
+						"href": "https://v-ps.net/?utm_source=dev.gy.run"
+					},
+					{
+						"name": "smokeping.uk",
+						"note": "SmokePing",
+						"href": "https://smokeping.uk/?utm_source=dev.gy.run"
+					}
+				]
+			},
+			{
+				"category": "Code",
+				"items": [
+					{
+						"name": "GitHub",
+						"note": "@gengyue2468",
+						"href": "https://github.com/gengyue2468"
+					}
+				]
+			}
+		]
+	}
+}

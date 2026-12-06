@@ -1,0 +1,114 @@
+---
+title: Spotify Share
+description: Generate clean, cover-themed share cards for Spotify tracks.
+---
+
+<script lang="ts">
+	import { goto } from '$app/navigation';
+
+	let input = $state('');
+
+	function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
+		const trimmed = input.trim();
+		if (!trimmed) return;
+		const params = new URLSearchParams({ url: trimmed });
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		void goto(`/spotify/share?${params.toString()}`);
+	}
+</script>
+
+# Spotify Share
+
+Turn any Spotify track URL, URI, or ID into a minimal share page with an OKLCH palette derived from its album cover and an inline 30-second audio preview.
+
+<form onsubmit={handleSubmit} class="launcher">
+	<div class="launcher-row">
+		<input
+			type="text"
+			bind:value={input}
+			placeholder="https://open.spotify.com/track/..."
+			aria-label="Spotify track URL, URI, or ID"
+			class="launcher-input"
+		/>
+		<button type="submit" class="launcher-btn">Open</button>
+	</div>
+	<p class="launcher-hint">
+		Accepts full track URLs, <code>spotify:track:...</code> URIs, or 22-character track IDs.
+	</p>
+</form>
+
+## Usage
+
+Pass a track via query parameters:
+
+```
+/spotify/share?url=https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
+/spotify/share?id=4cOdK2wGLETKBW3PvgPWqT
+/spotify/share?trackId=4cOdK2wGLETKBW3PvgPWqT&preview=false
+```
+
+## Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `url` | Full Spotify track URL or `spotify:track:...` URI |
+| `id` / `trackId` | 22-character Spotify track ID |
+| `preview` | Set to `false` or `0` to skip audio preview lookup |
+
+<style>
+	.launcher {
+		margin: 1.75rem 0 2.25rem;
+	}
+
+	.launcher-row {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.launcher-input {
+		height: 2.375rem;
+		min-width: 0;
+		flex: 1;
+		border: 1px solid var(--border-default);
+		background-color: var(--bg-secondary);
+		padding: 0 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--text-primary);
+		outline: none;
+		transition: border-color 150ms ease;
+	}
+
+	.launcher-input::placeholder {
+		color: var(--text-muted);
+	}
+
+	.launcher-input:focus {
+		border-color: var(--border-strong);
+	}
+
+	.launcher-btn {
+		height: 2.375rem;
+		flex-shrink: 0;
+		padding: 0 1.125rem;
+		border: 0;
+		background-color: var(--text-primary);
+		color: var(--text-inverse);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: opacity 150ms ease;
+	}
+
+	.launcher-btn:hover {
+		opacity: 0.88;
+	}
+
+	.launcher-hint {
+		margin: 0.625rem 0 0;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+</style>
