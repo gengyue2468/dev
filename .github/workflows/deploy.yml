@@ -43,7 +43,7 @@ jobs:
       - name: Verify static build output
         run: |
           test -f build/index.html
-          test -f build/404.html
+          test -f build/projects.json
 
       - name: Deploy static build
         env:
