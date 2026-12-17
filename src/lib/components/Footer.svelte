@@ -40,13 +40,17 @@
 				GitHub
 			</a>
 			<span class="opacity-45" aria-hidden="true">/</span>
-			<time datetime={__BUILD_TIME__} title={buildHkt.format('YYYY-MM-DD HH:mm:ss [HKT]')} class="tabular-nums">
+			<time
+				datetime={__BUILD_TIME__}
+				title={buildHkt.format('YYYY-MM-DD HH:mm:ss [HKT]')}
+				class="font-num tabular-nums"
+			>
 				Site built {buildLabel}
 			</time>
 		</div>
 
 		<div class="flex items-center gap-2">
-			<span class="tabular-nums">{now ? now.getFullYear() : buildYear}</span>
+			<span class="font-num tabular-nums">{now ? now.getFullYear() : buildYear}</span>
 			<svg
 				viewBox="0 0 24 24"
 				class="size-4 shrink-0 text-ink-muted"

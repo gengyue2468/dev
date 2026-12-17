@@ -1,97 +1,23 @@
 @import 'tailwindcss';
-
-:root {
-	color-scheme: dark;
-
-	/* Surfaces */
-	--bg-primary: #191919;
-	--bg-secondary: #202020;
-	--bg-tertiary: #262626;
-	--bg-elevated: #252525;
-	--bg-hover: rgba(255, 255, 255, 0.055);
-	--bg-active: rgba(255, 255, 255, 0.11);
-
-	/* Text */
-	--text-primary: rgba(255, 255, 255, 0.9);
-	--text-secondary: rgba(255, 255, 255, 0.68);
-	--text-muted: rgba(255, 255, 255, 0.48);
-	--text-inverse: #191919;
-
-	/* Borders */
-	--border-subtle: rgba(255, 255, 255, 0.09);
-	--border-default: rgba(255, 255, 255, 0.14);
-	--border-strong: rgba(255, 255, 255, 0.26);
-
-	/* Accent & Focus */
-	--accent: #529cca;
-	--accent-hover: #6cb0d6;
-	--accent-soft: #203645;
-	--ring-focus: rgba(82, 156, 202, 0.5);
-
-	/* Semantic status colors */
-	--status-ok: #4dab9a;
-	--status-ok-bg: #233b30;
-	--status-warn: #ffa344;
-	--status-warn-bg: #493424;
-	--status-error: #ff7369;
-	--status-error-bg: #4a2525;
-
-	/* Shadows */
-	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-	--shadow-popover: 0 2px 8px rgba(0, 0, 0, 0.24), 0 8px 22px rgba(0, 0, 0, 0.32);
-}
+@import '../lib/styles/tokens.css';
 
 @theme inline {
 	--font-sans:
 		'Bricolage Grotesque Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
 		'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC',
 		sans-serif;
+	--font-num:
+		'Barlow', 'Bricolage Grotesque Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont,
+		'Segoe UI', sans-serif;
 	--font-mono:
 		'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'PingFang SC',
 		'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', monospace;
 	--font-serif: initial;
-
-	/* Surface utilities: bg-surface, bg-surface-secondary, etc. */
-	--color-surface: var(--bg-primary);
-	--color-surface-secondary: var(--bg-secondary);
-	--color-surface-tertiary: var(--bg-tertiary);
-	--color-surface-elevated: var(--bg-elevated);
-	--color-surface-hover: var(--bg-hover);
-	--color-surface-active: var(--bg-active);
-
-	/* Text utilities: text-ink, text-ink-secondary, etc. */
-	--color-ink: var(--text-primary);
-	--color-ink-secondary: var(--text-secondary);
-	--color-ink-muted: var(--text-muted);
-	--color-ink-inverse: var(--text-inverse);
-
-	/* Border utilities: border-line, border-line-subtle, etc. */
-	--color-line-subtle: var(--border-subtle);
-	--color-line: var(--border-default);
-	--color-line-strong: var(--border-strong);
-
-	/* Accent */
-	--color-accent: var(--accent);
-	--color-accent-hover: var(--accent-hover);
-	--color-accent-soft: var(--accent-soft);
-
-	/* Semantic status colors */
-	--color-status-ok: var(--status-ok);
-	--color-status-ok-bg: var(--status-ok-bg);
-	--color-status-warn: var(--status-warn);
-	--color-status-warn-bg: var(--status-warn-bg);
-	--color-status-error: var(--status-error);
-	--color-status-error-bg: var(--status-error-bg);
 }
 
 @layer base {
 	html {
-		font-family: var(--font-sans);
-		background-color: var(--bg-primary);
-		color: var(--text-primary);
 		scroll-behavior: smooth;
-		scrollbar-width: thin;
-		scrollbar-color: var(--border-default) transparent;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -99,55 +25,182 @@
 			scroll-behavior: auto;
 		}
 	}
+}
 
-	* {
-		scrollbar-width: thin;
-		scrollbar-color: var(--border-default) transparent;
-	}
+/* MDX prose typography (aligned with ../design) */
+.prose-doc {
+	color: var(--ink);
+	font-size: 15px;
+	line-height: 1.65;
+}
 
-	::-webkit-scrollbar {
-		width: 6px;
-		height: 6px;
-	}
+.prose-doc > h1:first-child {
+	display: none;
+}
 
-	::-webkit-scrollbar-track {
-		background: transparent;
-	}
+.prose-doc h2 {
+	scroll-margin-top: 3.5rem;
+	margin-top: 2rem;
+	margin-bottom: 0.45rem;
+	font-family: var(--font-sans);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+	color: var(--ink);
+}
 
-	::-webkit-scrollbar-thumb {
-		background-color: var(--border-default);
-	}
+.prose-doc > h2:first-child {
+	margin-top: 0;
+}
 
-	::-webkit-scrollbar-thumb:hover {
-		background-color: var(--border-strong);
-	}
+.prose-doc h3 {
+	scroll-margin-top: 3.5rem;
+	margin-top: 1.35rem;
+	margin-bottom: 0.3rem;
+	font-family: var(--font-sans);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.015em;
+	color: var(--ink);
+}
 
-	body {
-		background-color: var(--bg-primary);
-		color: var(--text-primary);
-		-webkit-font-smoothing: antialiased;
-		-moz-osx-font-smoothing: grayscale;
-	}
+.prose-doc p {
+	margin-top: 0.5rem;
+	margin-bottom: 0.5rem;
+	color: var(--ink-secondary);
+}
 
-	::selection {
-		background-color: var(--accent-soft);
-		color: var(--text-primary);
-	}
+.prose-doc strong {
+	font-weight: 600;
+	color: var(--ink);
+}
 
-	:focus-visible {
-		outline: 2px solid var(--ring-focus);
-		outline-offset: 1px;
-	}
+.prose-doc ul,
+.prose-doc ol {
+	margin-top: 0.5rem;
+	margin-bottom: 0.75rem;
+	padding-left: 1.35rem;
+	color: var(--ink-secondary);
+}
+
+.prose-doc ul {
+	list-style-type: square;
+}
+
+.prose-doc ol {
+	list-style-type: decimal;
+}
+
+.prose-doc li {
+	margin-top: 0.25rem;
+	margin-bottom: 0.25rem;
+	padding-left: 0.15rem;
+}
+
+.prose-doc li::marker {
+	color: var(--ink-muted);
+}
+
+.prose-doc a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-underline-offset: 3px;
+	transition:
+		text-decoration-color 150ms ease,
+		opacity 150ms ease;
+}
+
+.prose-doc a:hover {
+	text-decoration-color: var(--ink);
+}
+
+.prose-doc code:not(pre code) {
+	border-radius: 4px;
+	background-color: var(--surface-hover);
+	padding: 0.14em 0.38em;
+	font-family: var(--font-mono);
+	font-size: 0.85em;
+	color: var(--ink);
+}
+
+.prose-doc pre {
+	margin-top: 0.75rem;
+	margin-bottom: 1rem;
+	overflow-x: auto;
+	border-radius: 6px;
+	border: 1px solid var(--line-subtle);
+	background-color: var(--surface-secondary);
+	padding: 1rem 1.25rem;
+	font-family: var(--font-mono);
+	font-size: 13px;
+	line-height: 1.65;
+	color: var(--ink-secondary);
+}
+
+.prose-doc pre code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-size: inherit;
+	color: inherit;
+}
+
+.prose-doc blockquote {
+	margin-top: 0.75rem;
+	margin-bottom: 0.75rem;
+	border-left: 3px solid var(--ink);
+	padding: 0.15rem 0 0.15rem 1rem;
+	color: var(--ink);
+}
+
+.prose-doc blockquote p {
+	margin: 0;
+}
+
+.prose-doc table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 0.75rem;
+	margin-bottom: 1rem;
+	font-size: 0.875rem;
+}
+
+.prose-doc thead th {
+	border-bottom: 1px solid var(--line);
+	padding: 0.5rem 0.75rem 0.5rem 0;
+	text-align: left;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--ink-muted);
+}
+
+.prose-doc tbody tr {
+	border-bottom: 1px solid var(--line-subtle);
+}
+
+.prose-doc tbody td {
+	padding: 0.625rem 0.75rem 0.625rem 0;
+	vertical-align: baseline;
+	color: var(--ink-secondary);
+	line-height: 1.6;
+}
+
+.prose-doc tbody td:first-child {
+	width: 10rem;
+	white-space: nowrap;
 }
 
 ::view-transition-group(*) {
-	animation-duration: 260ms;
+	animation-duration: 240ms;
 	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-	animation-duration: 200ms;
+	animation-duration: 180ms;
 	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -134,7 +134,7 @@ export function createHttpClient(config: CreateAxiosDefaults = {}): HttpClient {
 	const errorHandlers = new Set<HttpErrorHandler>();
 
 	const instance = axios.create({
-		baseURL: import.meta.env.DEV ? '' : API_BASE_URL,
+		baseURL: import.meta.env.DEV ? '/api' : API_BASE_URL,
 		timeout: 15_000,
 		...config,
 		headers: {

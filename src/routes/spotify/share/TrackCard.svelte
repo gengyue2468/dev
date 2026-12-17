@@ -467,12 +467,12 @@
 		z-index: 0;
 		overflow: hidden;
 		pointer-events: none;
-		opacity: 0.86;
+		opacity: 0.65;
 		transition: opacity 700ms ease;
 	}
 
 	.stage.is-playing .ambient {
-		opacity: 1;
+		opacity: 0.82;
 	}
 
 	.ambient-art {
@@ -482,39 +482,38 @@
 		will-change: transform;
 	}
 
-	/* Top-left luminous highlight layer */
+	/* Top-left soft highlight layer */
 	.ambient-art-a {
-		top: -22vmax;
+		top: -20vmax;
 		left: -14vmax;
-		width: 78vmax;
-		height: 78vmax;
-		filter: blur(88px) saturate(1.65) brightness(1.05);
-		mix-blend-mode: screen;
-		opacity: 0.3;
-		animation: orbit-a 34s linear infinite;
-	}
-
-	/* Bottom-right deep counter-orbit layer with subtle hue shift */
-	.ambient-art-b {
-		right: -18vmax;
-		bottom: -24vmax;
 		width: 74vmax;
 		height: 74vmax;
-		filter: blur(96px) saturate(1.5) hue-rotate(-14deg);
-		opacity: 0.28;
-		animation: orbit-b 42s linear infinite;
+		filter: blur(76px) saturate(1.28);
+		opacity: 0.19;
+		animation: orbit-a 16s linear infinite;
 	}
 
-	/* Center-left anchor glow tied directly behind the album cover */
+	/* Bottom-right deep counter-orbit layer */
+	.ambient-art-b {
+		right: -16vmax;
+		bottom: -22vmax;
+		width: 72vmax;
+		height: 72vmax;
+		filter: blur(82px) saturate(1.22) hue-rotate(-14deg);
+		opacity: 0.17;
+		animation: orbit-b 21s linear infinite;
+	}
+
+	/* Center-left subtle anchor glow behind the album cover */
 	.ambient-art-c {
 		top: 50%;
 		left: 34%;
-		width: 48vmax;
-		height: 48vmax;
-		filter: blur(72px) saturate(1.4);
-		opacity: 0.26;
+		width: 46vmax;
+		height: 46vmax;
+		filter: blur(66px) saturate(1.22);
+		opacity: 0.18;
 		transform: translate(-50%, -50%);
-		animation: pulse-anchor 16s ease-in-out infinite alternate;
+		animation: pulse-anchor 9s ease-in-out infinite alternate;
 	}
 
 	.ambient-orb {
@@ -532,15 +531,15 @@
 				var(--glow-secondary) 0%,
 				transparent 70%
 			);
-		opacity: 0.82;
+		opacity: 0.52;
 		transition:
 			opacity 800ms ease,
 			transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-		animation: breathe 20s ease-in-out infinite alternate;
+		animation: breathe 11s ease-in-out infinite alternate;
 	}
 
 	.stage.is-playing .ambient-orb {
-		opacity: 1;
+		opacity: 0.68;
 	}
 
 	.ambient-scrim {
@@ -548,12 +547,12 @@
 		inset: 0;
 		background: radial-gradient(
 			ellipse 88% 82% at 40% 44%,
-			color-mix(in oklch, var(--bg) 34%, transparent) 0%,
-			color-mix(in oklch, var(--bg) 78%, transparent) 78%,
-			color-mix(in oklch, var(--bg) 90%, transparent) 100%
+			color-mix(in oklch, var(--bg) 56%, transparent) 0%,
+			color-mix(in oklch, var(--bg) 86%, transparent) 78%,
+			color-mix(in oklch, var(--bg) 94%, transparent) 100%
 		);
-		backdrop-filter: blur(52px) saturate(1.2);
-		-webkit-backdrop-filter: blur(52px) saturate(1.2);
+		backdrop-filter: blur(44px) saturate(1.1);
+		-webkit-backdrop-filter: blur(44px) saturate(1.1);
 	}
 
 	/* Ultra-fine analog film grain to eliminate dark gradient banding */
@@ -571,10 +570,10 @@
 			transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
 		}
 		33% {
-			transform: translate3d(8vmax, 4vmax, 0) scale(1.1) rotate(120deg);
+			transform: translate3d(14vmax, 7vmax, 0) scale(1.16) rotate(120deg);
 		}
 		66% {
-			transform: translate3d(3vmax, 9vmax, 0) scale(0.96) rotate(240deg);
+			transform: translate3d(4vmax, 14vmax, 0) scale(0.9) rotate(240deg);
 		}
 		100% {
 			transform: translate3d(0, 0, 0) scale(1) rotate(360deg);
@@ -583,34 +582,34 @@
 
 	@keyframes orbit-b {
 		0% {
-			transform: translate3d(0, 0, 0) scale(1.04) rotate(0deg);
+			transform: translate3d(0, 0, 0) scale(1.06) rotate(0deg);
 		}
 		33% {
-			transform: translate3d(-7vmax, -5vmax, 0) scale(0.94) rotate(-120deg);
+			transform: translate3d(-13vmax, -8vmax, 0) scale(0.88) rotate(-120deg);
 		}
 		66% {
-			transform: translate3d(-3vmax, -9vmax, 0) scale(1.08) rotate(-240deg);
+			transform: translate3d(-5vmax, -14vmax, 0) scale(1.16) rotate(-240deg);
 		}
 		100% {
-			transform: translate3d(0, 0, 0) scale(1.04) rotate(-360deg);
+			transform: translate3d(0, 0, 0) scale(1.06) rotate(-360deg);
 		}
 	}
 
 	@keyframes pulse-anchor {
 		0% {
-			transform: translate(-50%, -50%) scale(0.96);
+			transform: translate(-54%, -48%) scale(0.92);
 		}
 		100% {
-			transform: translate(-48%, -52%) scale(1.12);
+			transform: translate(-44%, -54%) scale(1.18);
 		}
 	}
 
 	@keyframes breathe {
 		0% {
-			transform: scale(1);
+			transform: translate3d(-2%, -1%, 0) scale(0.98);
 		}
 		100% {
-			transform: scale(1.06);
+			transform: translate3d(3%, 2%, 0) scale(1.09);
 		}
 	}
 
@@ -643,18 +642,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2rem;
-		animation: enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-
-	@keyframes enter {
-		from {
-			opacity: 0;
-			transform: translateY(12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
 	}
 
 	.sep {
@@ -812,17 +799,16 @@
 		background-color: var(--accent);
 		color: var(--on-accent);
 		cursor: pointer;
-		transition:
-			transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
-			background-color 160ms ease;
+		transition: background-color 150ms ease;
 	}
 
 	.play-btn:hover {
 		background-color: var(--accent-hover);
 	}
 
-	.play-btn:active {
-		transform: scale(0.95);
+	.play-btn:focus-visible {
+		outline: 2px solid color-mix(in oklch, var(--accent) 75%, transparent);
+		outline-offset: 3px;
 	}
 
 	.play-icon {
@@ -976,24 +962,28 @@
 
 	.mute-btn {
 		display: inline-flex;
+		width: 1.875rem;
+		height: 1.875rem;
 		align-items: center;
 		justify-content: center;
-		padding: 0.25rem;
 		border: 0;
+		border-radius: 9999px;
 		background: transparent;
 		color: var(--fg-muted);
 		cursor: pointer;
 		transition:
-			transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			background-color 150ms ease,
 			color 150ms ease;
 	}
 
 	.mute-btn:hover {
+		background-color: color-mix(in oklch, var(--fg) 10%, transparent);
 		color: var(--fg);
 	}
 
-	.mute-btn:active {
-		transform: scale(0.92);
+	.mute-btn:focus-visible {
+		outline: 2px solid color-mix(in oklch, var(--fg) 45%, transparent);
+		outline-offset: 1px;
 	}
 
 	.player-error,
@@ -1026,15 +1016,15 @@
 		text-decoration: none;
 		cursor: pointer;
 		transition:
-			transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
-			background-color 160ms ease,
-			border-color 160ms ease,
-			color 160ms ease;
+			background-color 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
 	}
 
-	.btn-primary:active,
-	.btn-secondary:active {
-		transform: scale(0.95);
+	.btn-primary:focus-visible,
+	.btn-secondary:focus-visible {
+		outline: 2px solid color-mix(in oklch, var(--accent) 70%, transparent);
+		outline-offset: 2px;
 	}
 
 	.btn-primary {
@@ -1050,8 +1040,8 @@
 
 	.btn-secondary {
 		min-width: 6.25rem;
-		border: 1px solid var(--border);
-		background-color: rgba(255, 255, 255, 0.05);
+		border: 1px solid color-mix(in oklch, var(--fg) 14%, transparent);
+		background-color: color-mix(in oklch, var(--fg) 6%, transparent);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		color: var(--fg-secondary);
@@ -1059,8 +1049,8 @@
 	}
 
 	.btn-secondary:hover {
-		border-color: var(--border-strong);
-		background-color: var(--surface-muted);
+		border-color: color-mix(in oklch, var(--fg) 24%, transparent);
+		background-color: color-mix(in oklch, var(--fg) 14%, transparent);
 		color: var(--fg);
 	}
 </style>

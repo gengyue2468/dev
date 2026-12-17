@@ -1,7 +1,4 @@
 <script lang="ts">
-	import '@fontsource/barlow/400.css';
-	import '@fontsource/barlow/500.css';
-	import '@fontsource/barlow/600.css';
 	import {
 		fetchCloudflareClientInfo,
 		MIB,
@@ -12,6 +9,8 @@
 		type SpeedtestPhase,
 		type SpeedtestUpdate
 	} from '#lib';
+	import Button from '#lib/ui/button/Button.svelte';
+	import Switch from '#lib/ui/switch/Switch.svelte';
 
 	interface ChartGeometry {
 		line: string;
@@ -49,7 +48,8 @@
 		};
 	}
 
-	let streams = $state<1 | 4>(4);
+	let singleStream = $state(false);
+	const streams = $derived<1 | 4>(singleStream ? 1 : 4);
 	let running = $state(false);
 	let status = $state('');
 	let statusTitle = $state('');
@@ -113,7 +113,6 @@
 	function buildChart(values: number[], p95: number | null): ChartGeometry {
 		if (!values.length) return emptyChart();
 		const maxVal = Math.max(1, ...values, p95 ?? 0) * 1.12;
-		// Progressive full-width X scale: identical during sampling and on final frame (no end-of-phase jump)
 		const denominator = Math.max(8, values.length - 1);
 		const mapY = (v: number) => Number((70 - (v / maxVal) * 58).toFixed(1));
 		const pts = values.map((v, i) => ({
@@ -332,16 +331,13 @@
 <div class="my-8 space-y-2.5">
 	<!-- Row 1: Start / Connections / Latency / Jitter -->
 	<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-		<!-- Start / Stop primary tile -->
-		<button
-			type="button"
+		<Button
+			variant={running ? 'outline' : 'default'}
 			onclick={startTest}
-			class="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-none px-3.5 text-sm font-medium transition-opacity hover:opacity-88 {running
-				? 'border border-line-strong bg-surface-tertiary text-ink'
-				: 'bg-ink text-ink-inverse'}"
+			class="h-auto min-h-[72px] w-full rounded-md px-3.5 text-sm"
 		>
 			{#if running}
-				<span class="size-2 bg-current" aria-hidden="true"></span>
+				<span class="size-2 rounded-[2px] bg-current" aria-hidden="true"></span>
 				<span>Stop test</span>
 			{:else}
 				<svg class="size-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -349,53 +345,43 @@
 				</svg>
 				<span>Start test</span>
 			{/if}
-		</button>
+		</Button>
 
-		<!-- Connections toggle tile -->
 		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
+			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
 		>
 			<span class="text-xs text-ink-muted">Connections</span>
 			<div class="flex items-center gap-2 text-xs">
-				<span class={streams === 4 ? 'font-medium text-ink' : 'text-ink-muted'}>Multi</span>
-				<button
-					type="button"
-					role="switch"
+				<span class={!singleStream ? 'font-medium text-ink' : 'text-ink-muted'}>Multi</span>
+				<Switch
+					bind:checked={singleStream}
 					disabled={running}
-					aria-checked={streams === 1}
 					aria-label="Toggle between Multi and Single stream"
-					onclick={() => (streams = streams === 4 ? 1 : 4)}
-					class="relative inline-flex h-4 w-8 shrink-0 cursor-pointer items-center rounded-none border border-line bg-surface-tertiary disabled:cursor-not-allowed disabled:opacity-45"
-				>
-					<span
-						class="inline-block size-2.5 rounded-none bg-ink transition-transform duration-150 {streams ===
-						1
-							? 'translate-x-[17px]'
-							: 'translate-x-[2px]'}"
-					></span>
-				</button>
-				<span class={streams === 1 ? 'font-medium text-ink' : 'text-ink-muted'}>Single</span>
+				/>
+				<span class={singleStream ? 'font-medium text-ink' : 'text-ink-muted'}>Single</span>
 			</div>
 		</div>
 
-		<!-- Latency tile -->
 		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
+			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
 		>
 			<span class="text-xs text-ink-muted">Latency</span>
-			<p class="flex items-baseline gap-1 text-ink">
-				<span class="num text-xl leading-none font-medium">{format(latency)}</span>
+			<p class="m-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-xl leading-none font-medium tabular-nums"
+					>{format(latency)}</span
+				>
 				<span class="text-xs text-ink-muted">ms</span>
 			</p>
 		</div>
 
-		<!-- Jitter tile -->
 		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
+			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
 		>
 			<span class="text-xs text-ink-muted">Jitter</span>
-			<p class="flex items-baseline gap-1 text-ink">
-				<span class="num text-xl leading-none font-medium">{format(jitterVal)}</span>
+			<p class="m-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-xl leading-none font-medium tabular-nums"
+					>{format(jitterVal)}</span
+				>
 				<span class="text-xs text-ink-muted">ms</span>
 			</p>
 		</div>
@@ -405,7 +391,7 @@
 	<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 		{#each [{ key: 'download', title: 'Download', arrow: '↓', gradId: 'speed-grad-dl', state: download }, { key: 'upload', title: 'Upload', arrow: '↑', gradId: 'speed-grad-ul', state: upload }] as dir (dir.key)}
 			<section
-				class="flex min-h-[212px] flex-col justify-between rounded-none border border-line-subtle bg-surface-secondary p-4"
+				class="flex min-h-[212px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary p-4"
 			>
 				<div>
 					<div class="flex items-center justify-between text-xs">
@@ -414,19 +400,19 @@
 							<span>{dir.title}</span>
 						</span>
 						{#if dir.state.note}
-							<span class="num text-[11px] text-ink-muted">{dir.state.note}</span>
+							<span class="font-num text-[11px] text-ink-muted tabular-nums">{dir.state.note}</span>
 						{/if}
 					</div>
 
-					<p class="mt-3.5 flex items-baseline gap-1.5 text-ink">
-						<span class="num text-5xl leading-none font-medium tracking-[-0.03em]">
+					<p class="mt-3.5 mb-0 flex items-baseline gap-1.5 text-ink">
+						<span class="font-num text-5xl leading-none font-medium tracking-[-0.03em] tabular-nums">
 							{format(dir.state.rate)}
 						</span>
 						<span class="text-sm text-ink-muted">Mbps</span>
 					</p>
 
 					{#if dir.state.p50 !== null || dir.state.p95 !== null}
-						<p class="num mt-1.5 text-[11px] text-ink-muted">
+						<p class="font-num mt-1.5 mb-0 text-[11px] text-ink-muted tabular-nums">
 							P50 {format(dir.state.p50)} / P95 {format(dir.state.p95)}
 						</p>
 					{/if}
@@ -442,8 +428,8 @@
 					>
 						<defs>
 							<linearGradient id={dir.gradId} x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0%" stop-color="var(--text-primary)" stop-opacity="0.14" />
-								<stop offset="100%" stop-color="var(--text-primary)" stop-opacity="0" />
+								<stop offset="0%" stop-color="var(--ink)" stop-opacity="0.14" />
+								<stop offset="100%" stop-color="var(--ink)" stop-opacity="0" />
 							</linearGradient>
 						</defs>
 
@@ -453,7 +439,7 @@
 								y1={dir.state.chart.p95Y}
 								x2="300"
 								y2={dir.state.chart.p95Y}
-								stroke="var(--border-strong)"
+								stroke="var(--line-strong)"
 								stroke-dasharray="2 3"
 								stroke-width="1"
 							/>
@@ -466,7 +452,7 @@
 						{#if dir.state.chart.line}
 							<path
 								d={dir.state.chart.line}
-								stroke={dir.state.active ? 'var(--text-primary)' : 'var(--text-secondary)'}
+								stroke={dir.state.active ? 'var(--ink)' : 'var(--ink-secondary)'}
 								stroke-width="1.5"
 								stroke-linejoin="round"
 								fill="none"
@@ -478,14 +464,14 @@
 								cx={dir.state.chart.endX}
 								cy={dir.state.chart.endY}
 								r="2.5"
-								fill="var(--text-primary)"
+								fill="var(--ink)"
 							/>
 						{/if}
 					</svg>
 
 					{#if dir.state.chart.p95Y !== null && dir.state.p95 !== null}
 						<span
-							class="num pointer-events-none absolute right-0 -translate-y-full pb-0.5 text-[10px] leading-none text-ink-muted"
+							class="font-num pointer-events-none absolute right-0 -translate-y-full pb-0.5 text-[10px] leading-none text-ink-muted tabular-nums"
 							style="top: {(dir.state.chart.p95Y / 72) * 100}%;"
 						>
 							P95 {format(dir.state.p95)}
@@ -498,45 +484,49 @@
 
 	<!-- Row 3: Loaded latency & transferred data -->
 	<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-		<div class="rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
+		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
 			<span class="block text-xs text-ink-muted">Download latency</span>
-			<p class="mt-1.5 flex items-baseline gap-1 text-ink">
-				<span class="num text-lg leading-none font-medium">{format(download.loadedLatency)}</span>
+			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-lg leading-none font-medium tabular-nums"
+					>{format(download.loadedLatency)}</span
+				>
 				<span class="text-xs text-ink-muted">ms</span>
 			</p>
 		</div>
 
-		<div class="rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
+		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
 			<span class="block text-xs text-ink-muted">Downloaded</span>
-			<p class="mt-1.5 flex items-baseline gap-1 text-ink">
-				<span class="num text-lg leading-none font-medium">{dlBytes.value}</span>
+			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-lg leading-none font-medium tabular-nums">{dlBytes.value}</span>
 				<span class="text-xs text-ink-muted">{dlBytes.unit}</span>
 			</p>
 		</div>
 
-		<div class="rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
+		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
 			<span class="block text-xs text-ink-muted">Upload latency</span>
-			<p class="mt-1.5 flex items-baseline gap-1 text-ink">
-				<span class="num text-lg leading-none font-medium">{format(upload.loadedLatency)}</span>
+			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-lg leading-none font-medium tabular-nums"
+					>{format(upload.loadedLatency)}</span
+				>
 				<span class="text-xs text-ink-muted">ms</span>
 			</p>
 		</div>
 
-		<div class="rounded-none border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
+		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
 			<span class="block text-xs text-ink-muted">Uploaded</span>
-			<p class="mt-1.5 flex items-baseline gap-1 text-ink">
-				<span class="num text-lg leading-none font-medium">{ulBytes.value}</span>
+			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
+				<span class="font-num text-lg leading-none font-medium tabular-nums">{ulBytes.value}</span>
 				<span class="text-xs text-ink-muted">{ulBytes.unit}</span>
 			</p>
 		</div>
 	</div>
 
 	<!-- Row 4: Client info card -->
-	<div class="rounded-none border border-line-subtle bg-surface-secondary p-4">
+	<div class="rounded-md border border-line-subtle bg-surface-secondary p-4">
 		<dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 			<div class="min-w-0">
 				<dt class="text-xs text-ink-muted">IP address</dt>
-				<dd class="num mt-1 truncate text-sm font-medium text-ink">
+				<dd class="font-num mt-1 truncate text-sm font-medium text-ink tabular-nums">
 					{#if hideDetails}
 						<span class="select-none text-ink-muted">•••.•••.•••.•••</span>
 					{:else if clientIp}
@@ -580,36 +570,29 @@
 			</div>
 		</dl>
 
-		<div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-xs">
+		<div
+			class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-xs"
+		>
 			<p
 				role="status"
 				aria-live="polite"
 				title={statusTitle || undefined}
-				class={isError ? 'text-status-error' : 'text-ink-muted'}
+				class="m-0 {isError ? 'text-status-error' : 'text-ink-muted'}"
 			>
 				{#if status}
-					{status}{#if edge} / <span class="num text-ink-secondary">Cloudflare {edge}</span>{/if}
+					{status}{#if edge}
+						{' '}/ <span class="font-num text-ink-secondary tabular-nums">Cloudflare {edge}</span>
+					{/if}
 				{:else if edge}
-					Cloudflare edge <span class="num text-ink-secondary">{edge}</span>
+					Cloudflare edge <span class="font-num text-ink-secondary tabular-nums">{edge}</span>
 				{:else}
 					Cloudflare edge
 				{/if}
 			</p>
 
-			<button
-				type="button"
-				onclick={() => (hideDetails = !hideDetails)}
-				class="cursor-pointer rounded-none border border-line-subtle bg-surface-tertiary px-2.5 py-1 text-[11px] text-ink-secondary transition-colors hover:border-line hover:text-ink"
-			>
+			<Button variant="outline" size="xs" onclick={() => (hideDetails = !hideDetails)}>
 				{hideDetails ? 'Show details' : 'Hide details'}
-			</button>
+			</Button>
 		</div>
 	</div>
 </div>
-
-<style>
-	.num {
-		font-family: 'Barlow', var(--font-sans);
-		font-variant-numeric: tabular-nums;
-	}
-</style>

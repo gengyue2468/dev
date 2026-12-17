@@ -58,7 +58,7 @@ export async function resolveSpotifyTrack(
 	const normalizedUrl = normalizeSpotifyTrackUrl(url);
 	const preview = options.preview ?? true;
 
-	return httpClient.get<SpotifyTrack>('/api/spotify/resolve', {
+	return httpClient.get<SpotifyTrack>('/spotify/resolve', {
 		params: {
 			url: normalizedUrl,
 			...(preview ? { preview: true } : {})

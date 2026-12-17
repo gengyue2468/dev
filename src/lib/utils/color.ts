@@ -307,29 +307,53 @@ export function createTrackTheme(dominantColor: string | null | undefined): Trac
 	const bgSubtle = bg;
 	const surface = oklchToHex(0.205, darkBaseChroma * 1.1, hue);
 	const surfaceMuted = oklchToHex(0.255, darkBaseChroma * 1.1, hue);
-	const fg = '#f5f5f3';
-	const fgSecondary = 'rgba(245, 245, 243, 0.72)';
-	const fgMuted = 'rgba(245, 245, 243, 0.5)';
-	// Crisp neutral white primary controls — never turns into pastel salmon/yellow on chromatic covers
-	const accent = '#f5f5f3';
-	const accentHover = '#ffffff';
-	const onAccent = '#141414';
+	// Subtly cover-tinted typography & controls (high contrast, never harsh pure white or muddy pastel)
+	const fg = oklchToHex(
+		0.955,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.22, 0.032),
+		hue
+	);
+	const fgSecondary = oklchToHex(
+		0.79,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.36, 0.055),
+		hue
+	);
+	const fgMuted = oklchToHex(
+		0.64,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.32, 0.048),
+		hue
+	);
+	const accent = oklchToHex(
+		0.94,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.3, 0.046),
+		hue
+	);
+	const accentHover = oklchToHex(
+		0.85,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.36, 0.056),
+		hue
+	);
+	const onAccent = oklchToHex(
+		0.16,
+		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.4, 0.05),
+		hue
+	);
 	const darkShadowTone = oklchToHex(
 		0.08,
 		isAchromatic ? Math.min(origin.c, 0.004) : Math.min(peakChroma * 0.6, 0.07),
 		hue
 	);
 	const glowHue = oklchToHex(
-		0.46,
-		isAchromatic ? Math.min(origin.c, 0.01) : clamp(peakChroma * 0.95, 0.09, 0.17),
+		0.38,
+		isAchromatic ? Math.min(origin.c, 0.008) : clamp(peakChroma * 0.78, 0.07, 0.13),
 		hue
 	);
 	const glowSecondaryHue = oklchToHex(
-		0.32,
-		isAchromatic ? Math.min(origin.c, 0.008) : clamp(peakChroma * 0.7, 0.06, 0.12),
+		0.26,
+		isAchromatic ? Math.min(origin.c, 0.006) : clamp(peakChroma * 0.55, 0.045, 0.09),
 		hue
 	);
-	const darkCoverHalo = isAchromatic ? withAlpha(scale[300], 0.1) : withAlpha(glowHue, 0.32);
+	const darkCoverHalo = isAchromatic ? withAlpha(scale[300], 0.08) : withAlpha(glowHue, 0.22);
 
 	return {
 		source,
@@ -347,8 +371,8 @@ export function createTrackTheme(dominantColor: string | null | undefined): Trac
 		accent,
 		accentHover,
 		onAccent,
-		glow: withAlpha(glowHue, 0.36),
-		glowSecondary: withAlpha(glowSecondaryHue, 0.18),
+		glow: withAlpha(glowHue, 0.22),
+		glowSecondary: withAlpha(glowSecondaryHue, 0.1),
 		shadow: withAlpha(darkShadowTone, 0.52),
 		coverShadow: `0 24px 64px -12px ${withAlpha(darkShadowTone, 0.75)}, 0 12px 36px -12px ${darkCoverHalo}`
 	};

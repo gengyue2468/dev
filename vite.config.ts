@@ -6,8 +6,9 @@ import { defineConfig } from 'vite';
 
 const apiProxy = {
 	'/api': {
-		target: 'https://www.gengyue.dev',
-		changeOrigin: true
+		target: 'https://api.gy.run',
+		changeOrigin: true,
+		rewrite: (path: string) => path.replace(/^\/api/, '')
 	}
 };
 
@@ -45,7 +46,7 @@ export default defineConfig({
 			},
 
 			adapter: adapter({
-				fallback: '404.html'
+				fallback: 'index.html'
 			})
 		})
 	]
