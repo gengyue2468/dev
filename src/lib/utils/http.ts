@@ -1,4 +1,3 @@
-import { API_BASE_URL } from '$app/env/public';
 import axios, {
 	AxiosHeaders,
 	isAxiosError,
@@ -134,7 +133,7 @@ export function createHttpClient(config: CreateAxiosDefaults = {}): HttpClient {
 	const errorHandlers = new Set<HttpErrorHandler>();
 
 	const instance = axios.create({
-		baseURL: import.meta.env.DEV ? '/api' : API_BASE_URL,
+		baseURL: '/api',
 		timeout: 15_000,
 		...config,
 		headers: {
