@@ -45,11 +45,6 @@ jobs:
           test -f build/index.html
           test -f build/projects.json
 
-      - name: Precompress immutable assets
-        run: |
-          command -v zstd >/dev/null || (sudo apt-get update && sudo apt-get install -y zstd)
-          bash scripts/precompress.sh build/_app/immutable
-
       - name: Deploy static build
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -79,6 +74,6 @@ jobs:
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" \
             'mkdir -p ~/dev && chmod 755 ~/dev'
 
-          rsync -avz --delay-updates --delete-after --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+          rsync -avz --delete-after --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
             -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT} -o BatchMode=yes" \
             build/ "${SSH_USER}@${SSH_HOST}:~/dev/"
