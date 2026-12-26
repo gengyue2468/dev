@@ -5,8 +5,6 @@ description: Generate clean, cover-themed share cards for Spotify tracks.
 
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Button from '#lib/ui/button/Button.svelte';
-	import Input from '#lib/ui/input/Input.svelte';
 
 	let input = $state('');
 
@@ -24,18 +22,21 @@ description: Generate clean, cover-themed share cards for Spotify tracks.
 
 Turn any Spotify track URL, URI, or ID into a minimal share page with an OKLCH palette derived from its album cover and an inline 30-second audio preview.
 
-<form onsubmit={handleSubmit} class="my-7 space-y-2">
-	<div class="flex items-center gap-2">
-		<Input
+<form onsubmit={handleSubmit} class="dev-share-form">
+	<div class="dev-share-form__row">
+		<input
 			type="text"
 			bind:value={input}
 			placeholder="https://open.spotify.com/track/..."
 			aria-label="Spotify track URL, URI, or ID"
-			class="font-mono"
+			autocomplete="off"
+			spellcheck="false"
 		/>
-		<Button type="submit" variant="default" size="md">Open</Button>
+		<button class="p-button" type="submit">
+			Open
+		</button>
 	</div>
-	<p class="m-0 text-xs text-ink-muted">
+	<p class="dev-share-form__hint">
 		Accepts full track URLs, <code>spotify:track:...</code> URIs, or 22-character track IDs.
 	</p>
 </form>
@@ -52,8 +53,8 @@ Pass a track via query parameters:
 
 ## Parameters
 
-| Parameter | Description |
-| --- | --- |
-| `url` | Full Spotify track URL or `spotify:track:...` URI |
-| `id` / `trackId` | 22-character Spotify track ID |
-| `preview` | Set to `false` or `0` to skip audio preview lookup |
+| Parameter        | Description                                        |
+| ---------------- | -------------------------------------------------- |
+| `url`            | Full Spotify track URL or `spotify:track:...` URI  |
+| `id` / `trackId` | 22-character Spotify track ID                      |
+| `preview`        | Set to `false` or `0` to skip audio preview lookup |

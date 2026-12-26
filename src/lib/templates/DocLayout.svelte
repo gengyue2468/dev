@@ -1,10 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import Footer from '#lib/components/Footer.svelte';
 	import home from '#lib/data/home.json';
-	import { uiState } from '#lib/stores/ui.svelte.js';
-	import Toc from '#lib/ui/toc/Toc.svelte';
 
 	interface Props {
 		title?: string;
@@ -12,10 +9,46 @@
 		children: Snippet;
 	}
 
+	interface TocItem {
+		id: string;
+		text: string;
+		level: 2 | 3;
+	}
+
 	let { title, description, children }: Props = $props();
 
-	let contentEl = $state<HTMLDivElement | null>(null);
-	const fullWidth = $derived(uiState.state.fullWidth);
+	let contentEl = $state<HTMLElement | null>(null);
+	let headings = $state<TocItem[]>([]);
+
+	$effect(() => {
+		// Re-scan when navigating between docs that reuse this layout.
+		void page.url.pathname;
+
+		const root = contentEl;
+		if (!root) return;
+
+		const seen = new Map<string, number>();
+		const items: TocItem[] = [];
+
+		for (const el of root.querySelectorAll<HTMLElement>('h2, h3')) {
+			const text = el.textContent?.trim() ?? '';
+			if (!text) continue;
+
+			const base =
+				text
+					.toLowerCase()
+					.replace(/[^a-z0-9]+/g, '-')
+					.replace(/^-+|-+$/g, '') || 'section';
+			const count = (seen.get(base) ?? 0) + 1;
+			seen.set(base, count);
+
+			const id = el.id || (count === 1 ? base : `${base}-${count}`);
+			el.id = id;
+			items.push({ id, text, level: el.tagName === 'H3' ? 3 : 2 });
+		}
+
+		headings = items;
+	});
 </script>
 
 <svelte:head>
@@ -27,45 +60,33 @@
 	{/if}
 </svelte:head>
 
-<div class="flex flex-1 flex-col">
-	{#if title || description}
-		<header class="border-b border-line-subtle bg-surface-secondary/50 px-6 py-10 sm:px-10 sm:py-12">
-			<div class={fullWidth ? 'w-full' : 'mx-auto w-full max-w-5xl'}>
+<div class="dashboard dev-doc">
+	<div class="dashboard-columns">
+		<div class="dashboard-column">
+			<article class="dashboard-card">
 				{#if title}
-					<h1 class="font-num text-3xl leading-tight font-medium tracking-[-0.025em] text-ink sm:text-4xl">
-						{title}
-					</h1>
+					<header class="doc-header">
+						<h1>{title}</h1>
+					</header>
 				{/if}
-				{#if description}
-					<p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-						{description}
-					</p>
-				{/if}
-			</div>
-		</header>
-	{/if}
 
-	<div class="flex-1 px-6 py-8 sm:px-10 sm:py-10">
-		<div
-			class="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_200px] {fullWidth
-				? 'w-full'
-				: 'mx-auto w-full max-w-5xl'}"
-		>
-			<div class="min-w-0">
-				<div bind:this={contentEl} class="prose-doc">
+				<div class="prose-doc" bind:this={contentEl}>
 					{@render children()}
 				</div>
+			</article>
+		</div>
 
-				<div class="mt-12">
-					<Footer />
-				</div>
-			</div>
-
-			<aside class="hidden xl:block">
-				<div class="sticky top-16">
-					<Toc container={contentEl} key={page.url.pathname} />
-				</div>
-			</aside>
+		<div class="dashboard-column">
+			<nav class="dashboard-card doc-toc" aria-label="Table of contents">
+				<h2 class="dashboard-card__title">Contents</h2>
+				<ul class="doc-toc__list">
+					{#each headings as heading (heading.id)}
+						<li class={{ 'doc-toc__item--nested': heading.level === 3 }}>
+							<a href={`#${heading.id}`}>{heading.text}</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
 		</div>
 	</div>
 </div>

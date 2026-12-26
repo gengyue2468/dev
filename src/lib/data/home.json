@@ -30,7 +30,7 @@
 				{
 					"name": "HUST Chifan",
 					"note": "Dining",
-					"href": "https://chifan.huster.fun"
+					"href": "/hust-chifan"
 				}
 			]
 		},
@@ -56,37 +56,23 @@
 		}
 	],
 	"elsewhere": {
-		"title": "Discover elsewhere",
-		"groups": [
+		"title": "Discover",
+		"links": [
 			{
-				"category": "Sites",
-				"items": [
-					{
-						"name": "gengyue.dev",
-						"note": "Webpage",
-						"href": "https://www.gengyue.dev/?utm_source=dev.gy.run"
-					},
-					{
-						"name": "v-ps.net",
-						"note": "VPS",
-						"href": "https://v-ps.net/?utm_source=dev.gy.run"
-					},
-					{
-						"name": "smokeping.uk",
-						"note": "SmokePing",
-						"href": "https://smokeping.uk/?utm_source=dev.gy.run"
-					}
-				]
+				"name": "gengyue.dev",
+				"href": "https://www.gengyue.dev/?utm_source=dev.gy.run"
 			},
 			{
-				"category": "Code",
-				"items": [
-					{
-						"name": "GitHub",
-						"note": "@gengyue2468",
-						"href": "https://github.com/gengyue2468"
-					}
-				]
+				"name": "v-ps.net",
+				"href": "https://v-ps.net/?utm_source=dev.gy.run"
+			},
+			{
+				"name": "smokeping.uk",
+				"href": "https://smokeping.uk/?utm_source=dev.gy.run"
+			},
+			{
+				"name": "GitHub",
+				"href": "https://github.com/gengyue2468"
 			}
 		]
 	}

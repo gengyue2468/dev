@@ -1,0 +1,32 @@
+---
+title: HUST Chifan
+description: Campus canteen opening hours and current status at HUST.
+---
+
+<script lang="ts">import CanteenTable from './CanteenTable.svelte';</script>
+
+# HUST Chifan
+
+For more information, visit [chifan.huster.fun](https://chifan.huster.fun).
+
+## Canteens
+
+<CanteenTable />
+
+## API
+
+Base URL: `https://chifan.huster.fun`
+
+### Endpoints
+
+| Method | Path                    | Description                                 |
+| ------ | ----------------------- | ------------------------------------------- |
+| `GET`  | `/health`               | Service health and current server timestamp |
+| `GET`  | `/canteen`              | Canteen list with meal opening hours        |
+| `GET`  | `/canteen/status`       | Current status for all canteens             |
+| `GET`  | `/canteen/:name`        | Details for a single canteen                |
+| `GET`  | `/canteen/:name/status` | Current status for a single canteen         |
+
+`GET /canteen` returns `{ status, count, data: [{ name, times: [{ meal, start, end }] }] }`.
+
+`GET /canteen/status` returns `{ status, count, data: [{ name, status, remaining, next }] }`, where `status` is `open` or `closed`.

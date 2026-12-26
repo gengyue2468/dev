@@ -1,10 +1,14 @@
-import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { mdsvex } from 'mdsvex';
 import { defineConfig } from 'vite';
 
 const apiProxy = {
+	'/api/chifan': {
+		target: 'https://chifan.huster.fun',
+		changeOrigin: true,
+		rewrite: (path: string) => path.replace(/^\/api\/chifan/, '')
+	},
 	'/api': {
 		target: 'https://api.gy.run',
 		changeOrigin: true,
@@ -16,6 +20,20 @@ export default defineConfig({
 	define: {
 		__BUILD_TIME__: JSON.stringify(new Date().toISOString())
 	},
+	css: {
+		preprocessorOptions: {
+			scss: {
+				silenceDeprecations: [
+					'import',
+					'global-builtin',
+					'mixed-decls',
+					'color-functions',
+					'legacy-js-api',
+					'if-function'
+				]
+			}
+		}
+	},
 	server: {
 		proxy: apiProxy
 	},
@@ -23,7 +41,6 @@ export default defineConfig({
 		proxy: apiProxy
 	},
 	plugins: [
-		tailwindcss(),
 		mdsvex({
 			extensions: ['.svx', '.mdx', '.md'],
 			templates: {

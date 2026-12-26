@@ -8,10 +8,7 @@ import axios, {
 } from 'axios';
 
 export type AuthTokenProvider = () =>
-	| string
-	| null
-	| undefined
-	| Promise<string | null | undefined>;
+	string | null | undefined | Promise<string | null | undefined>;
 export type HttpErrorHandler = (error: HttpError) => void;
 
 export interface HttpErrorOptions {

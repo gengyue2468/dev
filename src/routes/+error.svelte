@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import ErrorView from '#lib/components/ErrorView.svelte';
 	import home from '#lib/data/home.json';
-	import ErrorView from '#lib/patterns/error-view/ErrorView.svelte';
 
 	const status = $derived(page.status);
 </script>
@@ -10,18 +10,9 @@
 	<title>{status} / {home.site}</title>
 </svelte:head>
 
-<div class="flex flex-1 items-center justify-center px-6">
-	<ErrorView
-		{status}
-		pathname={page.url.pathname}
-		message={page.error?.message}
-		labels={{
-			notFoundTitle: 'Not found',
-			genericTitle: 'Error',
-			notFoundPrefix: 'Route ',
-			notFoundSuffix: ' does not exist.',
-			unexpected: 'Something interrupted this request.',
-			backHome: 'Back to index'
-		}}
-	/>
-</div>
+<ErrorView
+	{status}
+	pathname={page.url.pathname}
+	message={page.error?.message}
+	labels={{ backHome: 'Back to index' }}
+/>

@@ -266,10 +266,7 @@ async function requestScope<T>(
 	);
 	const touch = () => {
 		if (transfer && !controller.signal.aborted) {
-			arm(
-				transfer.idleTimeoutMs,
-				'Download stalled: no data received before the idle timeout.'
-			);
+			arm(transfer.idleTimeoutMs, 'Download stalled: no data received before the idle timeout.');
 		}
 	};
 	try {
@@ -768,8 +765,7 @@ export async function runSpeedTest({
 		}
 		if (bytes === 0) {
 			throw (
-				lastTransferError ||
-				new Error(`No ${direction} data was confirmed before the time limit.`)
+				lastTransferError || new Error(`No ${direction} data was confirmed before the time limit.`)
 			);
 		}
 		if (recovering.size) reason = 'interrupted';

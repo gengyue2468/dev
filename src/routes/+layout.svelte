@@ -1,31 +1,18 @@
 <script lang="ts">
-	import '@fontsource-variable/bricolage-grotesque';
-	import '@fontsource/barlow/400.css';
-	import '@fontsource/barlow/500.css';
-	import '@fontsource/barlow/600.css';
-	import '@fontsource/fragment-mono/400.css';
-	import '@fontsource/fragment-mono/400-italic.css';
-	import './layout.css';
-	import { goto, onNavigate } from '$app/navigation';
+	import '#lib/styles/styles.scss';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { onMount, type Snippet } from 'svelte';
 	import favicon from '#lib/assets/favicon.ico';
+	import AppSidebar from '#lib/components/AppSidebar.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 	import home from '#lib/data/home.json';
-	import {
-		PALETTE_SECTIONS,
-		SIDEBAR_NAV_ITEMS,
-		SIDEBAR_SECTIONS,
-		buildBreadcrumbRoot,
-		buildBreadcrumbs,
-		buildPaletteItems
-	} from '#lib/nav.js';
-	import AppShell from '#lib/patterns/app-shell/AppShell.svelte';
-	import { theme } from '#lib/stores/theme.svelte.js';
-	import { uiStore } from '#lib/stores/ui.svelte.js';
-	import type { LayoutProps } from './$types';
+	import { appState } from '#lib/stores/app.svelte.js';
 
-	let { children }: LayoutProps = $props();
+	let { children }: { children: Snippet } = $props();
 
-	let activeNav = $state('all');
+	let mobileOpen = $state(false);
+	let mainEl = $state<HTMLElement | null>(null);
 
 	const isSpotifyCard = $derived.by(() => {
 		if (page.url.pathname !== '/spotify/share') return false;
@@ -34,41 +21,29 @@
 		return Boolean(params.get('url') || params.get('trackId') || params.get('id'));
 	});
 
-	const activeItemId = $derived(page.url.pathname);
-	const breadcrumbRoot = $derived(
-		buildBreadcrumbRoot(page.url.pathname, favicon, () => {
-			activeNav = 'all';
-		})
-	);
-	const breadcrumbs = $derived(buildBreadcrumbs(page.url.pathname));
-	const paletteItems = $derived(
-		buildPaletteItems({
-			isDark: theme.isDark,
-			toggleTheme: () => theme.toggle(),
-			toggleFullWidth: () => uiStore.getState().toggleFullWidth()
-		})
-	);
+	onMount(() => appState.init());
 
-	function handleSelectNav(navId: string) {
-		activeNav = navId;
-		const target = SIDEBAR_NAV_ITEMS.find((item) => item.id === navId);
-		if (target?.href && page.url.pathname !== target.href) {
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(target.href);
-		}
+	afterNavigate(({ from, to }) => {
+		mobileOpen = false;
+		if (to?.url.hash || (from && from.url.pathname === to?.url.pathname)) return;
+		if (mainEl) mainEl.scrollTop = 0;
+	});
+
+	function attachMain(node: Element) {
+		mainEl = node as HTMLElement;
+		return () => {
+			mainEl = null;
+		};
 	}
 
-	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
-	});
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && mobileOpen) {
+			mobileOpen = false;
+		}
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
 	<title>{home.site}</title>
@@ -78,20 +53,27 @@
 {#if isSpotifyCard}
 	{@render children()}
 {:else}
-	<AppShell
-		siteTitle={home.site}
-		{breadcrumbRoot}
-		{breadcrumbs}
-		navItems={SIDEBAR_NAV_ITEMS}
-		sections={SIDEBAR_SECTIONS}
-		{activeNav}
-		{activeItemId}
-		homeNavId="all"
-		{paletteItems}
-		paletteSections={PALETTE_SECTIONS}
-		flush
-		onSelectNav={handleSelectNav}
-	>
-		{@render children()}
-	</AppShell>
+	<div class="l-application">
+		<a href="#main-content" class="skip-link">Skip to main content</a>
+
+		<AppSidebar
+			open={appState.sidebarOpen}
+			{mobileOpen}
+			onCloseMobile={() => (mobileOpen = false)}
+			onToggleMobile={() => (mobileOpen = !mobileOpen)}
+			onToggle={() => appState.toggleSidebarOpen()}
+		/>
+
+		<main id="main-content" tabindex="-1" class="l-main" {@attach attachMain}>
+			<div class="p-panel">
+				<div class="p-panel__content">
+					<div class="panel-body">
+						{@render children()}
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<Footer />
+	</div>
 {/if}

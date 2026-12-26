@@ -9,8 +9,6 @@
 		type SpeedtestPhase,
 		type SpeedtestUpdate
 	} from '#lib';
-	import Button from '#lib/ui/button/Button.svelte';
-	import Switch from '#lib/ui/switch/Switch.svelte';
 
 	interface ChartGeometry {
 		line: string;
@@ -328,108 +326,93 @@
 	const ulBytes = $derived(formatBytes(upload.bytes));
 </script>
 
-<div class="my-8 space-y-2.5">
-	<!-- Row 1: Start / Connections / Latency / Jitter -->
-	<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-		<Button
-			variant={running ? 'outline' : 'default'}
-			onclick={startTest}
-			class="h-auto min-h-[72px] w-full rounded-md px-3.5 text-sm"
-		>
+<div class="speedtest">
+	<div class="st-grid st-grid--4">
+		<button class="p-button st-start" type="button" onclick={startTest}>
 			{#if running}
-				<span class="size-2 rounded-[2px] bg-current" aria-hidden="true"></span>
+				<span class="st-stop-icon" aria-hidden="true"></span>
 				<span>Stop test</span>
 			{:else}
-				<svg class="size-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+				<svg class="st-play-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
 					<path d="M4 2.5v11l9.5-5.5L4 2.5z" />
 				</svg>
 				<span>Start test</span>
 			{/if}
-		</Button>
+		</button>
 
-		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
-		>
-			<span class="text-xs text-ink-muted">Connections</span>
-			<div class="flex items-center gap-2 text-xs">
-				<span class={!singleStream ? 'font-medium text-ink' : 'text-ink-muted'}>Multi</span>
-				<Switch
-					bind:checked={singleStream}
-					disabled={running}
+		<div class="st-tile">
+			<span class="st-label">Connections</span>
+			<div class="st-toggle">
+				<span class={{ 'is-active': !singleStream }}>Multi</span>
+				<button
+					class="st-switch"
+					type="button"
+					role="switch"
+					aria-checked={singleStream}
 					aria-label="Toggle between Multi and Single stream"
-				/>
-				<span class={singleStream ? 'font-medium text-ink' : 'text-ink-muted'}>Single</span>
+					disabled={running}
+					onclick={() => (singleStream = !singleStream)}
+				>
+					<span></span>
+				</button>
+				<span class={{ 'is-active': singleStream }}>Single</span>
 			</div>
 		</div>
 
-		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
-		>
-			<span class="text-xs text-ink-muted">Latency</span>
-			<p class="m-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-xl leading-none font-medium tabular-nums"
-					>{format(latency)}</span
-				>
-				<span class="text-xs text-ink-muted">ms</span>
+		<div class="st-tile">
+			<span class="st-label">Latency</span>
+			<p class="st-metric">
+				<span class="st-metric__value font-num">{format(latency)}</span>
+				<span class="st-metric__unit">ms</span>
 			</p>
 		</div>
 
-		<div
-			class="flex min-h-[72px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5"
-		>
-			<span class="text-xs text-ink-muted">Jitter</span>
-			<p class="m-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-xl leading-none font-medium tabular-nums"
-					>{format(jitterVal)}</span
-				>
-				<span class="text-xs text-ink-muted">ms</span>
+		<div class="st-tile">
+			<span class="st-label">Jitter</span>
+			<p class="st-metric">
+				<span class="st-metric__value font-num">{format(jitterVal)}</span>
+				<span class="st-metric__unit">ms</span>
 			</p>
 		</div>
 	</div>
 
-	<!-- Row 2: Download & Upload hero cards -->
-	<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+	<div class="st-grid st-grid--2">
 		{#each [{ key: 'download', title: 'Download', arrow: '↓', gradId: 'speed-grad-dl', state: download }, { key: 'upload', title: 'Upload', arrow: '↑', gradId: 'speed-grad-ul', state: upload }] as dir (dir.key)}
-			<section
-				class="flex min-h-[212px] flex-col justify-between rounded-md border border-line-subtle bg-surface-secondary p-4"
-			>
+			<section class="st-dir">
 				<div>
-					<div class="flex items-center justify-between text-xs">
-						<span class="inline-flex items-center gap-1.5 text-ink-secondary">
-							<span class="text-ink-muted" aria-hidden="true">{dir.arrow}</span>
+					<div class="st-dir__head">
+						<span class="st-label st-dir__title">
+							<span class="st-arrow" aria-hidden="true">{dir.arrow}</span>
 							<span>{dir.title}</span>
 						</span>
 						{#if dir.state.note}
-							<span class="font-num text-[11px] text-ink-muted tabular-nums">{dir.state.note}</span>
+							<span class="st-note font-num">{dir.state.note}</span>
 						{/if}
 					</div>
 
-					<p class="mt-3.5 mb-0 flex items-baseline gap-1.5 text-ink">
-						<span class="font-num text-5xl leading-none font-medium tracking-[-0.03em] tabular-nums">
-							{format(dir.state.rate)}
-						</span>
-						<span class="text-sm text-ink-muted">Mbps</span>
+					<p class="st-speed">
+						<span class="st-speed__value font-num">{format(dir.state.rate)}</span>
+						<span class="st-speed__unit">Mbps</span>
 					</p>
 
 					{#if dir.state.p50 !== null || dir.state.p95 !== null}
-						<p class="font-num mt-1.5 mb-0 text-[11px] text-ink-muted tabular-nums">
+						<p class="st-sub font-num">
 							P50 {format(dir.state.p50)} / P95 {format(dir.state.p95)}
 						</p>
 					{/if}
 				</div>
 
-				<div class="relative mt-4 h-16 w-full">
+				<div class="st-chart">
 					<svg
 						viewBox="0 0 300 72"
 						preserveAspectRatio="none"
 						role="img"
 						aria-label={`${dir.title} speed over time`}
-						class="h-full w-full overflow-visible"
 					>
 						<defs>
 							<linearGradient id={dir.gradId} x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0%" stop-color="var(--ink)" stop-opacity="0.14" />
-								<stop offset="100%" stop-color="var(--ink)" stop-opacity="0" />
+								<stop offset="0%" stop-color="var(--vf-color-text-default)" stop-opacity="0.14" />
+								<stop offset="100%" stop-color="var(--vf-color-text-default)" stop-opacity="0" />
 							</linearGradient>
 						</defs>
 
@@ -439,7 +422,7 @@
 								y1={dir.state.chart.p95Y}
 								x2="300"
 								y2={dir.state.chart.p95Y}
-								stroke="var(--line-strong)"
+								stroke="var(--vf-color-border-high-contrast)"
 								stroke-dasharray="2 3"
 								stroke-width="1"
 							/>
@@ -452,7 +435,9 @@
 						{#if dir.state.chart.line}
 							<path
 								d={dir.state.chart.line}
-								stroke={dir.state.active ? 'var(--ink)' : 'var(--ink-secondary)'}
+								stroke={dir.state.active
+									? 'var(--vf-color-text-default)'
+									: 'var(--vf-color-text-muted)'}
 								stroke-width="1.5"
 								stroke-linejoin="round"
 								fill="none"
@@ -464,16 +449,13 @@
 								cx={dir.state.chart.endX}
 								cy={dir.state.chart.endY}
 								r="2.5"
-								fill="var(--ink)"
+								fill="var(--vf-color-text-default)"
 							/>
 						{/if}
 					</svg>
 
 					{#if dir.state.chart.p95Y !== null && dir.state.p95 !== null}
-						<span
-							class="font-num pointer-events-none absolute right-0 -translate-y-full pb-0.5 text-[10px] leading-none text-ink-muted tabular-nums"
-							style="top: {(dir.state.chart.p95Y / 72) * 100}%;"
-						>
+						<span class="st-p95 font-num" style="top: {(dir.state.chart.p95Y / 72) * 100}%;">
 							P95 {format(dir.state.p95)}
 						</span>
 					{/if}
@@ -482,117 +464,421 @@
 		{/each}
 	</div>
 
-	<!-- Row 3: Loaded latency & transferred data -->
-	<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
-			<span class="block text-xs text-ink-muted">Download latency</span>
-			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-lg leading-none font-medium tabular-nums"
-					>{format(download.loadedLatency)}</span
-				>
-				<span class="text-xs text-ink-muted">ms</span>
+	<div class="st-grid st-grid--4">
+		<div class="st-stat">
+			<span class="st-label">Download latency</span>
+			<p class="st-stat__value">
+				<span class="font-num">{format(download.loadedLatency)}</span>
+				<span class="st-metric__unit">ms</span>
 			</p>
 		</div>
 
-		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
-			<span class="block text-xs text-ink-muted">Downloaded</span>
-			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-lg leading-none font-medium tabular-nums">{dlBytes.value}</span>
-				<span class="text-xs text-ink-muted">{dlBytes.unit}</span>
+		<div class="st-stat">
+			<span class="st-label">Downloaded</span>
+			<p class="st-stat__value">
+				<span class="font-num">{dlBytes.value}</span>
+				<span class="st-metric__unit">{dlBytes.unit}</span>
 			</p>
 		</div>
 
-		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
-			<span class="block text-xs text-ink-muted">Upload latency</span>
-			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-lg leading-none font-medium tabular-nums"
-					>{format(upload.loadedLatency)}</span
-				>
-				<span class="text-xs text-ink-muted">ms</span>
+		<div class="st-stat">
+			<span class="st-label">Upload latency</span>
+			<p class="st-stat__value">
+				<span class="font-num">{format(upload.loadedLatency)}</span>
+				<span class="st-metric__unit">ms</span>
 			</p>
 		</div>
 
-		<div class="rounded-md border border-line-subtle bg-surface-secondary px-3.5 py-2.5">
-			<span class="block text-xs text-ink-muted">Uploaded</span>
-			<p class="mt-1.5 mb-0 flex items-baseline gap-1 text-ink">
-				<span class="font-num text-lg leading-none font-medium tabular-nums">{ulBytes.value}</span>
-				<span class="text-xs text-ink-muted">{ulBytes.unit}</span>
+		<div class="st-stat">
+			<span class="st-label">Uploaded</span>
+			<p class="st-stat__value">
+				<span class="font-num">{ulBytes.value}</span>
+				<span class="st-metric__unit">{ulBytes.unit}</span>
 			</p>
 		</div>
 	</div>
 
-	<!-- Row 4: Client info card -->
-	<div class="rounded-md border border-line-subtle bg-surface-secondary p-4">
-		<dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-			<div class="min-w-0">
-				<dt class="text-xs text-ink-muted">IP address</dt>
-				<dd class="font-num mt-1 truncate text-sm font-medium text-ink tabular-nums">
+	<div class="st-client">
+		<dl class="st-info">
+			<div>
+				<dt class="st-label">IP address</dt>
+				<dd class="font-num">
 					{#if hideDetails}
-						<span class="select-none text-ink-muted">•••.•••.•••.•••</span>
+						<span class="u-muted">•••.•••.•••.•••</span>
 					{:else if clientIp}
 						{clientIp}
 					{:else if clientLoading}
-						<span class="text-ink-muted">Resolving…</span>
+						<span class="u-muted">Resolving.</span>
 					{:else}
-						—
+						-
 					{/if}
 				</dd>
 			</div>
 
-			<div class="min-w-0">
-				<dt class="text-xs text-ink-muted">Location</dt>
-				<dd class="mt-1 truncate text-sm font-medium text-ink">
+			<div>
+				<dt class="st-label">Location</dt>
+				<dd>
 					{#if hideDetails}
-						<span class="select-none text-ink-muted">Hidden</span>
+						<span class="u-muted">Hidden</span>
 					{:else if clientLocation}
 						{clientLocation}
 					{:else if clientLoading}
-						<span class="text-ink-muted">…</span>
+						<span class="u-muted">.</span>
 					{:else}
-						—
+						-
 					{/if}
 				</dd>
 			</div>
 
-			<div class="min-w-0">
-				<dt class="text-xs text-ink-muted">Provider</dt>
-				<dd class="mt-1 truncate text-sm font-medium text-ink">
+			<div>
+				<dt class="st-label">Provider</dt>
+				<dd>
 					{#if hideDetails}
-						<span class="select-none text-ink-muted">Hidden</span>
+						<span class="u-muted">Hidden</span>
 					{:else if clientProvider}
 						{clientProvider}
 					{:else if clientLoading}
-						<span class="text-ink-muted">…</span>
+						<span class="u-muted">.</span>
 					{:else}
-						—
+						-
 					{/if}
 				</dd>
 			</div>
 		</dl>
 
-		<div
-			class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-3 text-xs"
-		>
+		<div class="st-client__foot">
 			<p
 				role="status"
 				aria-live="polite"
 				title={statusTitle || undefined}
-				class="m-0 {isError ? 'text-status-error' : 'text-ink-muted'}"
+				class={['st-status', { 'is-error': isError }]}
 			>
 				{#if status}
 					{status}{#if edge}
-						{' '}/ <span class="font-num text-ink-secondary tabular-nums">Cloudflare {edge}</span>
-					{/if}
+						/ <span class="font-num">{edge}</span>{/if}
 				{:else if edge}
-					Cloudflare edge <span class="font-num text-ink-secondary tabular-nums">{edge}</span>
+					Cloudflare edge <span class="font-num">{edge}</span>
 				{:else}
 					Cloudflare edge
 				{/if}
 			</p>
 
-			<Button variant="outline" size="xs" onclick={() => (hideDetails = !hideDetails)}>
+			<button
+				class="p-button is-small st-details"
+				type="button"
+				onclick={() => (hideDetails = !hideDetails)}
+			>
 				{hideDetails ? 'Show details' : 'Hide details'}
-			</Button>
+			</button>
 		</div>
 	</div>
 </div>
+
+<style>
+	.speedtest {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		margin: 1.5rem 0;
+	}
+
+	.st-grid {
+		display: grid;
+		gap: 0.625rem;
+	}
+
+	.st-grid--4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.st-grid--2 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.st-tile,
+	.st-stat,
+	.st-dir,
+	.st-client {
+		background: var(--vf-color-background-alt);
+		border: 1px solid var(--vf-color-border-low-contrast);
+		box-sizing: border-box;
+		min-width: 0;
+	}
+
+	.st-tile {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		min-height: 4.5rem;
+		padding: 0.625rem 0.875rem;
+	}
+
+	.speedtest .st-start {
+		align-items: center;
+		border-radius: 2px;
+		display: inline-flex;
+		gap: 0.5rem;
+		justify-content: center;
+		margin: 0;
+		min-height: 4.5rem;
+		padding: 0.5rem 0.875rem;
+		width: 100%;
+	}
+
+	.st-play-icon {
+		height: 0.75rem;
+		width: 0.75rem;
+	}
+
+	.st-stop-icon {
+		background: currentColor;
+		height: 0.5rem;
+		width: 0.5rem;
+	}
+
+	.st-label {
+		color: var(--vf-color-text-muted);
+		font-size: 0.75rem;
+		font-weight: 400;
+		line-height: 1.25;
+		margin: 0;
+		padding-top: 0;
+	}
+
+	.st-tile .st-label {
+		display: block;
+		margin-bottom: 0.375rem;
+	}
+
+	.st-toggle {
+		align-items: center;
+		display: flex;
+		gap: 0.5rem;
+		font-size: 0.75rem;
+	}
+
+	.st-toggle > span {
+		color: var(--vf-color-text-muted);
+	}
+
+	.st-toggle > span.is-active {
+		color: var(--vf-color-text-default);
+		font-weight: 500;
+	}
+
+	.st-switch {
+		background: var(--vf-color-border-default);
+		border: 0;
+		border-radius: 999px;
+		cursor: pointer;
+		height: 1rem;
+		margin: 0;
+		padding: 0;
+		position: relative;
+		transition: background-color 150ms ease;
+		width: 1.75rem;
+	}
+
+	.st-switch > span {
+		background: var(--vf-color-background-default);
+		border-radius: 50%;
+		display: block;
+		height: 0.75rem;
+		transform: translateX(0.125rem);
+		transition: transform 150ms ease;
+		width: 0.75rem;
+	}
+
+	.st-switch[aria-checked='true'] {
+		background: var(--vf-color-text-default);
+	}
+
+	.st-switch[aria-checked='true'] > span {
+		transform: translateX(0.875rem);
+	}
+
+	.st-switch:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+
+	.st-switch:focus-visible {
+		outline: 2px solid var(--vf-color-text-default);
+		outline-offset: 2px;
+	}
+
+	.st-metric,
+	.st-stat__value {
+		align-items: baseline;
+		display: flex;
+		gap: 0.25rem;
+		margin: 0;
+	}
+
+	.st-metric__value {
+		font-size: 1.25rem;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	.st-metric__unit {
+		color: var(--vf-color-text-muted);
+		font-size: 0.75rem;
+	}
+
+	.st-dir {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		min-height: 13.25rem;
+		padding: 1rem;
+	}
+
+	.st-dir__head {
+		align-items: center;
+		display: flex;
+		gap: 0.75rem;
+		justify-content: space-between;
+	}
+
+	.st-dir__title {
+		align-items: center;
+		display: inline-flex;
+		gap: 0.375rem;
+	}
+
+	.st-arrow {
+		color: var(--vf-color-text-muted);
+	}
+
+	.st-note {
+		color: var(--vf-color-text-muted);
+		font-size: 0.6875rem;
+	}
+
+	.st-speed {
+		align-items: baseline;
+		display: flex;
+		gap: 0.375rem;
+		margin: 0.875rem 0 0;
+	}
+
+	.st-speed__value {
+		font-size: 2.75rem;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+
+	.st-speed__unit {
+		color: var(--vf-color-text-muted);
+		font-size: 0.875rem;
+	}
+
+	.st-sub {
+		color: var(--vf-color-text-muted);
+		font-size: 0.6875rem;
+		margin: 0.375rem 0 0;
+	}
+
+	.st-chart {
+		height: 4rem;
+		margin-top: 1rem;
+		position: relative;
+		width: 100%;
+	}
+
+	.st-chart svg {
+		display: block;
+		height: 100%;
+		overflow: visible;
+		width: 100%;
+	}
+
+	.st-p95 {
+		color: var(--vf-color-text-muted);
+		font-size: 0.625rem;
+		line-height: 1;
+		padding-bottom: 0.125rem;
+		pointer-events: none;
+		position: absolute;
+		right: 0;
+		transform: translateY(-100%);
+	}
+
+	.st-stat {
+		padding: 0.625rem 0.875rem;
+	}
+
+	.st-stat__value {
+		margin-top: 0.375rem;
+	}
+
+	.st-stat__value > span:first-child {
+		font-size: 1.125rem;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	.st-client {
+		padding: 1rem;
+	}
+
+	.st-info {
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr);
+		margin: 0;
+	}
+
+	.st-info dd {
+		font-size: 0.875rem;
+		font-weight: 500;
+		margin: 0.25rem 0 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.st-client__foot {
+		align-items: center;
+		border-top: 1px solid var(--vf-color-border-low-contrast);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: space-between;
+		margin-top: 0.875rem;
+		padding-top: 0.75rem;
+	}
+
+	.st-status {
+		color: var(--vf-color-text-muted);
+		font-size: 0.75rem;
+		margin: 0;
+	}
+
+	.st-status.is-error {
+		color: var(--app-error);
+	}
+
+	.speedtest .st-details {
+		font-size: 0.75rem;
+		margin: 0;
+		min-height: auto;
+		padding: 0.25rem 0.625rem;
+	}
+
+	@media (min-width: 640px) {
+		.st-grid--4 {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.st-grid--2 {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.st-info {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+</style>

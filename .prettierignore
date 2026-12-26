@@ -7,3 +7,10 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Agent tooling
+.gemini/
+.opencode/
+
+# Keep the standalone Spotify card untouched
+src/routes/spotify/share/TrackCard.svelte
