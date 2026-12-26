@@ -64,7 +64,7 @@
 				</div>
 
 				<div class="dashboard-table-wrap">
-					<table class="dashboard-table">
+					<table class="dashboard-table dev-projects">
 						<thead>
 							<tr>
 								<th scope="col">Name</th>
