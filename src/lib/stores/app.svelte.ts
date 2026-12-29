@@ -6,11 +6,10 @@ const isBrowser = typeof window !== 'undefined';
 
 interface PersistedState {
 	theme: ThemeMode;
-	sidebarOpen: boolean;
 }
 
 function readPersisted(): PersistedState {
-	const fallback: PersistedState = { theme: 'system', sidebarOpen: true };
+	const fallback: PersistedState = { theme: 'system' };
 	if (!isBrowser) return fallback;
 
 	try {
@@ -22,9 +21,7 @@ function readPersisted(): PersistedState {
 			state.theme === 'light' || state.theme === 'dark' || state.theme === 'system'
 				? state.theme
 				: fallback.theme;
-		const sidebarOpen =
-			typeof state.sidebarOpen === 'boolean' ? state.sidebarOpen : fallback.sidebarOpen;
-		return { theme, sidebarOpen };
+		return { theme };
 	} catch {
 		return fallback;
 	}
@@ -37,18 +34,14 @@ function getSystemTheme(): ResolvedTheme {
 
 function applyTheme(resolved: ResolvedTheme) {
 	if (!isBrowser) return;
-	const isDark = resolved === 'dark';
-	document.documentElement.classList.toggle('dark', isDark);
-	document.documentElement.classList.toggle('is-dark', isDark);
+	document.documentElement.classList.toggle('is-dark', resolved === 'dark');
 }
 
 class AppState {
 	theme = $state<ThemeMode>(readPersisted().theme);
-	sidebarOpen = $state(readPersisted().sidebarOpen);
 	system = $state<ResolvedTheme>(getSystemTheme());
 
 	resolved = $derived<ResolvedTheme>(this.theme === 'system' ? this.system : this.theme);
-	isDark = $derived(this.resolved === 'dark');
 
 	init() {
 		if (!isBrowser) return () => {};
@@ -72,22 +65,13 @@ class AppState {
 		this.persist();
 	}
 
-	setSidebarOpen(next: boolean) {
-		this.sidebarOpen = next;
-		this.persist();
-	}
-
-	toggleSidebarOpen() {
-		this.setSidebarOpen(!this.sidebarOpen);
-	}
-
 	private persist() {
 		if (!isBrowser) return;
 		try {
 			window.localStorage.setItem(
 				STORAGE_KEY,
 				JSON.stringify({
-					state: { theme: this.theme, sidebarOpen: this.sidebarOpen },
+					state: { theme: this.theme },
 					version: 1
 				})
 			);

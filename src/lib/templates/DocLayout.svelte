@@ -60,33 +60,25 @@
 	{/if}
 </svelte:head>
 
-<div class="dashboard dev-doc">
-	<div class="dashboard-columns">
-		<div class="dashboard-column">
-			<article class="dashboard-card">
-				{#if title}
-					<header class="doc-header">
-						<h1>{title}</h1>
-					</header>
-				{/if}
+<article class="doc">
+	{#if title}
+		<header class="doc-header">
+			<h1>{title}</h1>
+		</header>
+	{/if}
 
-				<div class="prose-doc" bind:this={contentEl}>
-					{@render children()}
-				</div>
-			</article>
-		</div>
+	<nav class="doc-toc" aria-label="Table of contents">
+		<h2>Contents</h2>
+		<ul>
+			{#each headings as heading (heading.id)}
+				<li class:nested={heading.level === 3}>
+					<a href={`#${heading.id}`}>{heading.text}</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
 
-		<div class="dashboard-column">
-			<nav class="dashboard-card doc-toc" aria-label="Table of contents">
-				<h2 class="dashboard-card__title">Contents</h2>
-				<ul class="doc-toc__list">
-					{#each headings as heading (heading.id)}
-						<li class={{ 'doc-toc__item--nested': heading.level === 3 }}>
-							<a href={`#${heading.id}`}>{heading.text}</a>
-						</li>
-					{/each}
-				</ul>
-			</nav>
-		</div>
+	<div class="doc-content" bind:this={contentEl}>
+		{@render children()}
 	</div>
-</div>
+</article>

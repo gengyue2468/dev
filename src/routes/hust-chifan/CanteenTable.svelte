@@ -51,7 +51,7 @@
 {:else if error}
 	<p class="u-muted">{error}</p>
 {:else}
-	<div class="dashboard-table-wrap">
+	<div class="table-wrap">
 		<table>
 			<thead>
 				<tr>

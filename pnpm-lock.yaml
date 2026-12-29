@@ -11,9 +11,6 @@ importers:
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3)
-      vanilla-framework:
-        specifier: 4.61.0
-        version: 4.61.0(sass@1.97.2)
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -1268,11 +1265,6 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  vanilla-framework@4.61.0:
-    resolution: {integrity: sha512-PvSXeqtUIyP+iSDSSWKezvYlqbPDathZTCb8aE0T5Yj5s55GfAMuTHtSHDSTDZPu1Zz4icl0WEXrgl0mMPu7Ig==}
-    peerDependencies:
-      sass: ^1.79.0
-
   vite@8.4.1:
     resolution: {integrity: sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -2521,10 +2513,6 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
-
-  vanilla-framework@4.61.0(sass@1.97.2):
-    dependencies:
-      sass: 1.97.2
 
   vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(sass@1.97.2):
     dependencies:

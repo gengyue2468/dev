@@ -38,7 +38,6 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
-		"axios": "^1.22.0",
-		"vanilla-framework": "4.61.0"
+		"axios": "^1.22.0"
 	}
 }

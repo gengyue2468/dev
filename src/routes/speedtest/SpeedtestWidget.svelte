@@ -342,21 +342,16 @@
 
 		<div class="st-tile">
 			<span class="st-label">Connections</span>
-			<div class="st-toggle">
-				<span class={{ 'is-active': !singleStream }}>Multi</span>
-				<button
-					class="st-switch"
-					type="button"
-					role="switch"
-					aria-checked={singleStream}
-					aria-label="Toggle between Multi and Single stream"
-					disabled={running}
-					onclick={() => (singleStream = !singleStream)}
-				>
-					<span></span>
-				</button>
-				<span class={{ 'is-active': singleStream }}>Single</span>
-			</div>
+			<select
+				class="st-select"
+				aria-label="Connections"
+				value={singleStream ? 'single' : 'multi'}
+				disabled={running}
+				onchange={(event) => (singleStream = event.currentTarget.value === 'single')}
+			>
+				<option value="multi">Multi</option>
+				<option value="single">Single</option>
+			</select>
 		</div>
 
 		<div class="st-tile">
@@ -650,61 +645,19 @@
 		margin-bottom: 0.375rem;
 	}
 
-	.st-toggle {
-		align-items: center;
-		display: flex;
-		gap: 0.5rem;
-		font-size: 0.75rem;
-	}
-
-	.st-toggle > span {
-		color: var(--vf-color-text-muted);
-	}
-
-	.st-toggle > span.is-active {
-		color: var(--vf-color-text-default);
-		font-weight: 500;
-	}
-
-	.st-switch {
-		background: var(--vf-color-border-default);
-		border: 0;
-		border-radius: 999px;
-		cursor: pointer;
-		height: 1rem;
-		margin: 0;
-		padding: 0;
-		position: relative;
-		transition: background-color 150ms ease;
-		width: 1.75rem;
-	}
-
-	.st-switch > span {
+	.st-select {
+		align-self: flex-start;
 		background: var(--vf-color-background-default);
-		border-radius: 50%;
-		display: block;
-		height: 0.75rem;
-		transform: translateX(0.125rem);
-		transition: transform 150ms ease;
-		width: 0.75rem;
+		border: 1px solid var(--vf-color-border-default);
+		border-radius: 0;
+		color: var(--vf-color-text-default);
+		font: inherit;
+		font-size: 0.875rem;
+		padding: 0.15rem 0.35rem;
 	}
 
-	.st-switch[aria-checked='true'] {
-		background: var(--vf-color-text-default);
-	}
-
-	.st-switch[aria-checked='true'] > span {
-		transform: translateX(0.875rem);
-	}
-
-	.st-switch:disabled {
-		cursor: not-allowed;
-		opacity: 0.5;
-	}
-
-	.st-switch:focus-visible {
-		outline: 2px solid var(--vf-color-text-default);
-		outline-offset: 2px;
+	.st-select:disabled {
+		opacity: 0.6;
 	}
 
 	.st-metric,

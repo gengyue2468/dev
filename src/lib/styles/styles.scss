@@ -1,110 +1,74 @@
 @charset "UTF-8";
 
-// Canonical / Incus UI inspired settings
-$font-use-subset-latin: true;
-// Keep the root font size fixed at 16px so the standalone Spotify card keeps
-// its exact rem-based proportions on very large screens.
-$increase-font-size-on-larger-screens: false;
-$font-base-family: unquote(
-	'"Ubuntu Sans", "Ubuntu", "Cantarell", system-ui, -apple-system, "Segoe UI", sans-serif'
-);
-$font-monospace: unquote('"Ubuntu Mono", ui-monospace, "SF Mono", menlo, consolas, monospace');
-@import 'vanilla-framework/scss/build';
-
-@font-face {
-	font-display: swap;
-	font-family: 'Ubuntu Sans';
-	font-stretch: 75% 100%;
-	font-style: normal;
-	font-weight: 100 800;
-	src: url('/fonts/UbuntuSans.woff2') format('woff2-variations');
-}
-
-@font-face {
-	font-display: swap;
-	font-family: 'Ubuntu Sans';
-	font-stretch: 75% 100%;
-	font-style: italic;
-	font-weight: 100 800;
-	src: url('/fonts/UbuntuSans-Italic.woff2') format('woff2-variations');
-}
-
-@font-face {
-	font-display: swap;
-	font-family: 'Ubuntu Mono';
-	font-style: normal;
-	font-weight: 100 800;
-	src: url('/fonts/UbuntuMono.woff2') format('woff2-variations');
-}
-
 // ---------------------------------------------------------------------------
-// App tokens
+// Theme
 // ---------------------------------------------------------------------------
 :root {
 	color-scheme: light;
-	--app-positive: #0e8420;
-	--app-warn: #a75b00;
-	--app-error: #c7162b;
-	--app-scrollbar: #a5a5a5;
+	--bg: #fff;
+	--bg-alt: #f2f2f2;
+	--text: #000;
+	--muted: #555;
+	--border: #999;
+	--accent: #0000ee;
+	--visited: #551a8b;
+	--positive: #0e8420;
+	--error: #c7162b;
+
+	// Tokens kept for the standalone display widgets (Speedtest, Canteen).
+	--app-positive: var(--positive);
+	--app-error: var(--error);
+	--vf-color-background-default: var(--bg);
+	--vf-color-background-alt: var(--bg-alt);
+	--vf-color-text-default: var(--text);
+	--vf-color-text-muted: var(--muted);
+	--vf-color-border-default: var(--border);
+	--vf-color-border-low-contrast: var(--border);
+	--vf-color-border-high-contrast: var(--muted);
+	--vf-color-focus: var(--accent);
 }
 
 html.is-dark {
 	color-scheme: dark;
-	--app-positive: #62c978;
-	--app-warn: #f5b04a;
-	--app-error: #f07178;
-	--app-scrollbar: #777;
+	--bg: #111;
+	--bg-alt: #1d1d1d;
+	--text: #ddd;
+	--muted: #999;
+	--border: #666;
+	--accent: #8ab4f8;
+	--visited: #c4a7e7;
+	--positive: #62c978;
+	--error: #f07178;
 }
 
-* {
-	scrollbar-color: var(--app-scrollbar) transparent;
-	scrollbar-width: thin;
-}
-
-@supports not (scrollbar-width: thin) {
-	::-webkit-scrollbar {
-		height: 6px;
-		width: 6px;
-	}
-
-	::-webkit-scrollbar-thumb {
-		background: var(--app-scrollbar);
-		border-radius: 3px;
-	}
-
-	::-webkit-scrollbar-track {
-		background: transparent;
-	}
-}
-
-html {
-	scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 body {
-	background-color: var(--vf-color-background-default);
-	color: var(--vf-color-text-default);
+	background: var(--bg);
+	color: var(--text);
+	font-family: Tahoma, Verdana, 'Segoe UI', sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+	margin: 0;
 }
 
-// Only lock page scrolling when the application shell is mounted, so the
-// standalone Spotify card keeps its own document scroll.
-body:has(.l-application) {
-	overflow: hidden;
+a {
+	color: var(--accent);
+
+	&:visited {
+		color: var(--visited);
+	}
 }
 
-html.is-dark body {
-	background-color: #262626;
-}
-
-.font-num,
-.font-mono {
-	font-family: $font-monospace;
+code,
+pre,
+.font-mono,
+.font-num {
+	font-family: Consolas, 'Courier New', monospace;
 }
 
 .font-num {
@@ -112,7 +76,19 @@ html.is-dark body {
 }
 
 .u-muted {
-	color: var(--vf-color-text-muted);
+	color: var(--muted);
+}
+
+.u-off-screen {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }
 
 // Utility classes still referenced by the standalone Spotify card markup.
@@ -136,8 +112,7 @@ html.is-dark body {
 	font-variant-numeric: tabular-nums;
 }
 
-// Neutralize Vanilla base element styles inside the standalone Spotify card so
-// it keeps the exact preflight baseline it was designed against.
+// Neutralize browser defaults inside the standalone Spotify card.
 .stage {
 	text-wrap: wrap;
 
@@ -170,989 +145,285 @@ html.is-dark body {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Page shell: narrow, left aligned, plain old-web document
+// ---------------------------------------------------------------------------
 .skip-link {
-	background: var(--vf-color-background-default);
-	color: var(--vf-color-text-default);
-	left: 0.5rem;
-	padding: 0.5rem 0.75rem;
-	position: fixed;
-	top: -4rem;
-	z-index: 200;
-	transition: top 120ms ease;
+	background: var(--bg);
+	left: -9999px;
+	position: absolute;
+	top: 0;
 
 	&:focus {
+		left: 0.5rem;
 		top: 0.5rem;
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Status bar / footer
-// ---------------------------------------------------------------------------
-.status-bar {
-	align-items: center;
-	background-color: var(--vf-color-background-default);
-	border-top: 1px solid var(--vf-color-border-low-contrast);
-	color: var(--vf-color-text-muted);
+.app {
+	max-width: 44rem;
+	padding: 1rem 1.25rem 1.5rem;
+}
+
+.site-header {
+	border-bottom: 1px solid var(--border);
+	margin-bottom: 1rem;
+	padding-bottom: 0.5rem;
+}
+
+.site-header__top {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	justify-content: space-between;
+}
+
+.site-brand {
+	color: var(--text);
+	font-size: 1.25rem;
+	font-weight: bold;
+	text-decoration: none;
+
+	&:visited {
+		color: var(--text);
+	}
+
+	span {
+		color: var(--muted);
+	}
+}
+
+.theme-picker {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	white-space: nowrap;
+
+	select {
+		background: var(--bg);
+		border: 1px solid var(--border);
+		color: var(--text);
+		font: inherit;
+	}
+}
+
+main {
+	min-width: 0;
+}
+
+.app h1 {
+	font-size: 1.5rem;
+	margin: 0 0 0.75rem;
+}
+
+.site-footer {
+	border-top: 1px solid var(--border);
+	color: var(--muted);
 	display: flex;
 	flex-wrap: wrap;
 	font-size: 0.8125rem;
 	gap: 0.25rem 1rem;
 	justify-content: space-between;
-	min-height: 2.5rem;
-	padding: 0.4rem 1rem;
-	position: relative;
-	z-index: 102;
-
-	time {
-		font-family: inherit;
-		line-height: 1.25rem;
-		white-space: nowrap;
-	}
+	margin-top: 2rem;
+	padding-top: 0.5rem;
 
 	a {
 		color: inherit;
-		text-decoration: underline;
-		text-decoration-color: var(--vf-color-border-default);
-		text-underline-offset: 2px;
 
-		&:hover {
-			color: var(--vf-color-text-default);
-			text-decoration-color: currentColor;
+		&:visited {
+			color: inherit;
 		}
 	}
 }
 
 // ---------------------------------------------------------------------------
-// Shell / sidebar
+// Home
 // ---------------------------------------------------------------------------
-.nav-backdrop {
-	appearance: none;
-	background: rgba(0, 0, 0, 0.45);
-	border: 0;
-	border-radius: 0;
-	box-shadow: none;
-	cursor: default;
-	display: block;
-	height: 100%;
-	inset: 0;
-	margin: 0;
-	padding: 0;
-	position: fixed;
-	touch-action: none;
-	transition: none;
-	width: 100%;
-	z-index: 103;
-
-	&:hover,
-	&:active,
-	&:focus {
-		background: rgba(0, 0, 0, 0.45);
-		border: 0;
-		box-shadow: none;
+.home {
+	section + section {
+		margin-top: 1.5rem;
 	}
 
-	@media screen and (min-width: $breakpoint-small) {
-		display: none;
+	h2 {
+		font-size: 1rem;
+		margin: 0 0 0.35rem;
 	}
 }
 
-.sidebar.l-navigation {
-	background: #262626;
-	color: #aea79f;
-	overflow: hidden;
-}
-
-.sidebar-inner {
-	display: flex;
-	flex-direction: column;
-	height: 100%;
-	min-height: 0;
-	width: 15rem;
-}
-
-.sidebar-header {
-	align-items: center;
-	display: flex;
-	flex: 0 0 4rem;
-	padding: 0 1.5rem;
-}
-
-.sidebar-brand {
-	color: #fff;
-	font-size: 1.25rem;
-	font-weight: 400;
-	line-height: 1.5rem;
-	text-decoration: none;
-	white-space: nowrap;
-
-	&:visited,
-	&:hover {
-		color: #fff;
-		text-decoration: none;
-	}
-
-	span {
-		color: #aaa;
-	}
-}
-
-.sidebar-list {
-	list-style: none;
-	margin: 0;
-	overflow-y: auto;
-	padding: 0;
-
-	li {
-		margin: 0;
-		padding: 0;
-	}
-}
-
-.sidebar-link {
-	align-items: center;
-	box-sizing: border-box;
-	color: #c1c1c1;
-	display: flex;
-	gap: 1.5rem;
-	min-height: 2.5rem;
-	padding: 0.5rem 1.5rem;
-	position: relative;
-	text-decoration: none;
-	white-space: nowrap;
-
-	&:visited {
-		color: #c1c1c1;
-	}
-
-	&:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-		text-decoration: none;
-	}
-
-	&.sidebar-link--active {
-		background: rgba(255, 255, 255, 0.14);
-		color: #fff;
-
-		&::before {
-			background: #fff;
-			bottom: 0;
-			content: '';
-			left: 0;
-			position: absolute;
-			top: 0;
-			width: 3px;
-		}
-	}
-
-	&:focus-visible {
-		outline: 2px solid #fff;
-		outline-offset: -2px;
-	}
-}
-
-.sidebar-link__icon {
-	flex: 0 0 1rem;
-}
-
-.sidebar-link__label {
-	flex: 1 1 auto;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-button.sidebar-group {
-	background: transparent;
-	border: 0;
-	cursor: pointer;
-	font-family: inherit;
-	font-size: 1rem;
-	font-weight: 400;
-	line-height: 1.5rem;
-	margin: 0;
-	text-align: left;
-	width: 100%;
-
-	&:hover,
-	&.sidebar-group--active {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-	}
-}
-
-.sidebar-group__chevron {
-	flex: none;
-	margin-left: auto;
-}
-
-.sidebar-sublist {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-
-	&[hidden] {
-		display: none;
-	}
-}
-
-.sidebar-sublink {
-	color: #c1c1c1;
-	display: block;
-	line-height: 1.5rem;
-	min-height: 2.5rem;
-	overflow: hidden;
-	padding: 0.5rem 1.5rem 0.5rem 4rem;
-	text-decoration: none;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-
-	&:visited {
-		color: #c1c1c1;
-	}
-
-	&:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-		text-decoration: none;
-	}
-
-	&.sidebar-sublink--active {
-		background: rgba(255, 255, 255, 0.14);
-		box-shadow: inset 3px 0 #fff;
-		color: #fff;
-	}
-
-	&:focus-visible {
-		outline: 2px solid #fff;
-		outline-offset: -2px;
-	}
-}
-
-.sidebar-footer {
-	align-items: center;
-	display: flex;
-	justify-content: space-between;
-	margin-top: auto;
-	padding: 0.5rem 1rem 1rem;
-}
-
-.sidebar-controls {
-	align-items: center;
-	display: flex;
-	gap: 0.25rem;
-}
-
-.sidebar-field {
-	align-items: center;
-	box-sizing: border-box;
-	color: #c1c1c1;
-	display: inline-flex;
-	height: 2.5rem;
-	justify-content: center;
-	line-height: 1;
-	margin: 0;
-	padding: 0;
-	position: relative;
-	width: 2.5rem;
-
-	svg {
-		display: block;
-		flex: none;
-	}
-
-	select {
-		cursor: pointer;
-		height: 100%;
-		inset: 0;
-		margin: 0;
-		opacity: 0;
-		position: absolute;
-		width: 100%;
-	}
-
-	&:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-	}
-
-	&:focus-within {
-		outline: 2px solid #fff;
-		outline-offset: -2px;
-	}
-}
-
-.sidebar-footer__toggle {
-	display: flex;
-	justify-content: flex-end;
-}
-
-.sidebar-collapse,
-.sidebar-close,
-.sidebar-mobile-button {
-	align-items: center;
-	background: transparent;
-	border: 0;
-	color: #c1c1c1;
-	display: inline-flex;
-	gap: 0.5rem;
-	justify-content: center;
-	margin: 0;
-	min-height: 2.5rem;
-	min-width: 2.5rem;
-	padding: 0.5rem;
-
-	&:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-	}
-
-	&:focus-visible {
-		outline: 2px solid #fff;
-		outline-offset: -2px;
-	}
-}
-
-.sidebar-close {
-	display: none;
-	margin-left: auto;
-}
-
-.sidebar-mobile-bar .sidebar-mobile-button {
-	-webkit-tap-highlight-color: transparent;
-	background: transparent;
-	border: 0;
-	box-shadow: none;
-	color: #c1c1c1;
-
-	&:hover,
-	&:focus,
-	&:active,
-	&[aria-expanded='true'] {
-		background: rgba(255, 255, 255, 0.08);
-		border: 0;
-		box-shadow: none;
-		color: #fff;
-	}
-
-	&:focus-visible {
-		outline: 2px solid #fff;
-		outline-offset: -2px;
-	}
-}
-
-.sidebar .sidebar-collapse,
-.sidebar .sidebar-collapse[aria-expanded='true'],
-.sidebar .sidebar-collapse[aria-expanded='false'] {
-	background: transparent;
-	border: 0;
-	color: #c1c1c1;
-
-	&:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-	}
-}
-
-@media screen and (min-width: $breakpoint-small) {
-	.sidebar-mobile-bar.l-navigation-bar {
-		display: none;
-	}
-
-	.sidebar.l-navigation,
-	.sidebar.l-navigation.is-collapsed,
-	.sidebar.l-navigation.is-collapsed:hover,
-	.sidebar.l-navigation.is-collapsed:focus-within {
-		grid-area: nav;
-		overflow: hidden;
-		position: static;
-		transform: none;
-		width: 4rem;
-	}
-
-	.sidebar.l-navigation.is-pinned {
-		width: 15rem;
-	}
-
-	.sidebar.is-collapsed {
-		.sidebar-inner {
-			width: 4rem;
-		}
-
-		.sidebar-brand {
-			visibility: hidden;
-		}
-
-		.sidebar-link__label,
-		.sidebar-group__chevron {
-			display: none;
-		}
-
-		.sidebar-link {
-			box-sizing: border-box;
-			gap: 0;
-			justify-content: center;
-			padding-left: 0;
-			padding-right: 0;
-			width: 100%;
-		}
-
-		.sidebar-sublist {
-			display: none;
-		}
-
-		.sidebar-controls {
-			display: none;
-		}
-
-		.sidebar-footer {
-			align-items: center;
-			box-sizing: border-box;
-			justify-content: center;
-			padding: 0.5rem 0 1rem;
-			text-align: center;
-			width: 4rem;
-		}
-
-		.sidebar-footer__toggle {
-			justify-content: center;
-		}
-	}
-}
-
-@media screen and (max-width: ($breakpoint-small - 0.02px)) {
-	.sidebar-mobile-bar.l-navigation-bar {
-		align-items: center;
-		background: #262626;
-		display: flex;
-		justify-content: space-between;
-		min-height: 4rem;
-		padding: 0 1rem;
-	}
-
-	.sidebar.l-navigation,
-	.sidebar.l-navigation.is-collapsed,
-	.sidebar.l-navigation.is-collapsed:focus-within {
-		bottom: 0;
-		left: 0;
-		max-width: none;
-		position: fixed;
-		top: 0;
-		transform: translateX(-100%);
-		visibility: hidden;
-		width: 100%;
-		z-index: 104;
-	}
-
-	.sidebar.l-navigation.is-mobile-open,
-	.sidebar.l-navigation.is-collapsed.is-mobile-open,
-	.sidebar.l-navigation.is-collapsed.is-mobile-open:focus-within {
-		transform: translateX(0);
-		visibility: visible;
-	}
-
-	.sidebar-inner {
-		width: 100%;
-	}
-
-	.sidebar-header {
-		padding: 0 1rem;
-	}
-
-	.sidebar-close {
-		display: inline-flex;
-	}
-
-	.sidebar-footer {
-		padding: 0.75rem 1rem 1rem;
-	}
-
-	.sidebar-footer__toggle {
-		display: none;
-	}
-}
-
-// ---------------------------------------------------------------------------
-// Dashboard / cards / tables
-// ---------------------------------------------------------------------------
-.p-panel__content {
-	padding: 0;
-}
-
-.panel-body {
-	min-width: 0;
-}
-
-.dashboard {
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-	gap: 1rem;
-	padding: 1.5rem 1.5rem 2rem;
-}
-
-.dashboard-columns {
-	display: grid;
-	gap: 1rem;
-	grid-template-columns: minmax(0, 5fr) minmax(20rem, 3fr);
-}
-
-.dashboard-column {
-	display: flex;
-	flex-direction: column;
-	gap: 1rem;
-	min-width: 0;
-}
-
-.dashboard-card {
-	background: var(--vf-color-background-default);
-	border: 1px solid var(--vf-color-border-default);
-	min-width: 0;
-	padding: 1.25rem;
-}
-
-.dashboard-card__title {
-	align-items: center;
-	display: flex;
-	font-size: 1.5rem;
-	font-weight: 500;
-	gap: 0.625rem;
-	line-height: 2rem;
-	margin: 0 0 1rem;
-	max-width: none;
-	padding: 0;
-}
-
-.dashboard-table-wrap {
+.table-wrap {
 	max-width: 100%;
 	overflow-x: auto;
 }
 
-.dashboard-table {
+table {
 	border-collapse: collapse;
-	margin: 0;
-	table-layout: auto;
-	width: 100%;
+}
 
-	th {
-		border-bottom: 1px solid var(--vf-color-border-default);
-		color: var(--vf-color-text-default);
-		font-size: 0.75rem;
-		font-weight: 500;
-		overflow: visible;
-		padding: 0.5rem;
-		text-align: left;
-		text-overflow: clip;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
+th,
+td {
+	border: 1px solid var(--border);
+	padding: 0.25rem 0.45rem;
+	text-align: left;
+	vertical-align: top;
+}
 
-	td {
-		border-bottom: 1px solid var(--vf-color-border-low-contrast);
-		overflow: visible;
-		overflow-wrap: anywhere;
-		padding: 0.625rem 0.5rem;
-		text-overflow: clip;
-		vertical-align: top;
-	}
+th {
+	font-weight: bold;
+}
 
-	tr:last-child td {
-		border-bottom: 0;
-	}
+.projects-table {
+	min-width: 38rem;
+	white-space: nowrap;
 
 	th:first-child,
 	td:first-child {
-		padding-left: 0;
-	}
-
-	th:last-child,
-	td:last-child {
-		padding-right: 0;
-	}
-}
-
-.dev-projects {
-	min-width: 44rem;
-
-	th,
-	td {
-		white-space: nowrap;
-	}
-
-	th:first-child,
-	td:first-child {
-		min-width: 14rem;
-		width: 14rem;
-	}
-}
-
-.dashboard-empty {
-	color: var(--vf-color-text-muted);
-}
-
-.dev-search {
-	margin-bottom: 1rem;
-	position: relative;
-
-	&__icon {
-		color: var(--vf-color-text-muted);
-		left: 0.625rem;
-		pointer-events: none;
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-	}
-
-	input {
-		background: var(--vf-color-background-default);
-		border: 1px solid var(--vf-color-border-default);
-		border-radius: 2px;
-		box-sizing: border-box;
-		color: var(--vf-color-text-default);
-		font-family: inherit;
-		font-size: 0.9375rem;
-		height: 2.25rem;
-		margin: 0;
-		padding: 0 0.625rem 0 2rem;
-		width: 100%;
-
-		&::placeholder {
-			color: var(--vf-color-text-muted);
-		}
-
-		&:focus {
-			border-color: var(--vf-color-text-default);
-			outline: 2px solid var(--vf-color-focus);
-			outline-offset: -1px;
-		}
+		min-width: 12rem;
+		width: 12rem;
 	}
 }
 
 .elsewhere-links {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-
-	li {
-		margin: 0;
-		padding: 0;
-	}
-
-	a {
-		display: inline-block;
-		line-height: 1.5rem;
-	}
-}
-
-.dev-home,
-.dev-doc {
-	align-content: start;
-	margin: 0 auto;
-	max-width: 80rem;
-	width: 100%;
-}
-
-.dev-doc .dashboard-card {
-	padding: 1.5rem;
-}
-
-@media screen and (max-width: 1180px) {
-	.dashboard-columns {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
-
-@media screen and (max-width: ($breakpoint-small - 0.02px)) {
-	.dashboard {
-		padding: 1rem;
-	}
-
-	.dashboard-card,
-	.dev-doc .dashboard-card {
-		padding: 1rem;
-	}
-
-	.dashboard-table {
-		th,
-		td {
-			padding-left: 0.35rem;
-			padding-right: 0.35rem;
-		}
-	}
+	margin: 0.25rem 0 0;
+	padding-left: 1.25rem;
 }
 
 // ---------------------------------------------------------------------------
-// Error view
+// Docs
 // ---------------------------------------------------------------------------
-.error-card {
-	max-width: 48rem;
+.doc-header h1 {
+	margin-bottom: 0.75rem;
+}
 
-	&__heading {
-		align-items: center;
-		display: flex;
-		gap: 0.625rem;
+.doc-content {
+	line-height: 1.6;
+	overflow-wrap: anywhere;
 
-		h1 {
-			font-size: 1.5rem;
-			font-weight: 500;
-			line-height: 2rem;
-			margin: 0;
-			max-width: none;
+	> h1:first-child {
+		display: none;
+	}
+
+	h2 {
+		font-size: 1.15rem;
+		margin: 1.25rem 0 0.4rem;
+	}
+
+	h3 {
+		font-size: 1rem;
+		margin: 1rem 0 0.35rem;
+	}
+
+	h2,
+	h3 {
+		scroll-margin-top: 1rem;
+	}
+
+	p,
+	ul,
+	ol,
+	pre,
+	table,
+	blockquote {
+		margin: 0.6rem 0;
+	}
+
+	ul,
+	ol {
+		padding-left: 1.4rem;
+	}
+
+	table {
+		width: 100%;
+	}
+
+	:not(pre) > code {
+		background: var(--bg-alt);
+		font-size: 0.9em;
+		padding: 0.05em 0.25em;
+	}
+
+	pre {
+		background: var(--bg-alt);
+		border: 1px solid var(--border);
+		font-size: 0.8125rem;
+		overflow-x: auto;
+		padding: 0.5rem 0.65rem;
+
+		code {
+			background: none;
 			padding: 0;
 		}
 	}
 
-	&__code {
-		color: var(--vf-color-text-muted);
-		font-size: 0.875rem;
-		margin: 0.5rem 0 1.25rem;
-		max-width: none;
-		padding-top: 0;
+	blockquote {
+		border-left: 3px solid var(--border);
+		color: var(--muted);
+		margin-left: 0;
+		padding-left: 0.75rem;
 	}
 
-	&__message {
-		border-top: 1px solid var(--vf-color-border-low-contrast);
-		margin: 0;
-		max-width: none;
-		overflow-wrap: anywhere;
-		padding: 1rem 0;
+	tbody td:first-child {
+		white-space: nowrap;
 	}
-
-	&__actions {
-		display: flex;
-		justify-content: flex-end;
-
-		.p-button {
-			margin: 0;
-		}
-	}
-}
-
-// ---------------------------------------------------------------------------
-// Docs / prose
-// ---------------------------------------------------------------------------
-.doc-header {
-	margin-bottom: 1.5rem;
-
-	h1 {
-		font-size: 1.75rem;
-		font-weight: 500;
-		line-height: 2rem;
-		margin: 0;
-		max-width: none;
-		padding: 0;
-	}
-}
-
-.prose-doc {
-	font-size: 0.9375rem;
-	line-height: 1.65;
 }
 
 .doc-toc {
-	position: sticky;
-	top: 1.5rem;
+	background: var(--bg-alt);
+	border: 1px solid var(--border);
+	font-size: 0.875rem;
+	margin-bottom: 1rem;
+	padding: 0.5rem 0.65rem;
 
-	&__list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+	h2 {
+		font-size: 0.875rem;
+		margin: 0 0 0.25rem;
+	}
+
+	ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
-	li {
-		margin: 0;
-		padding: 0;
+	li.nested {
+		padding-left: 1rem;
 	}
-
-	&__item--nested {
-		padding-left: 0.875rem;
-	}
-
-	a {
-		display: block;
-		line-height: 1.5rem;
-	}
-}
-
-.prose-doc > h1:first-child {
-	display: none;
-}
-
-.prose-doc h2 {
-	font-size: 1.25rem;
-	font-weight: 500;
-	line-height: 1.5rem;
-	margin: 2rem 0 0.75rem;
-	max-width: none;
-	padding: 0;
-	scroll-margin-top: 1rem;
-}
-
-.prose-doc > h2:first-child {
-	margin-top: 0;
-}
-
-.prose-doc h3 {
-	font-size: 1.0625rem;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 1.5rem 0 0.5rem;
-	max-width: none;
-	padding: 0;
-	scroll-margin-top: 1rem;
-}
-
-.prose-doc p {
-	margin: 0.625rem 0;
-	max-width: none;
-	padding-top: 0;
-}
-
-.prose-doc ul,
-.prose-doc ol {
-	margin: 0.625rem 0;
-	padding-left: 1.35rem;
-}
-
-.prose-doc li {
-	margin: 0.25rem 0;
-	padding-left: 0.1rem;
-}
-
-.prose-doc code:not(pre code) {
-	background: var(--vf-color-background-code);
-	font-family: $font-monospace;
-	font-size: 0.9em;
-	padding: 0.1em 0.3em;
-}
-
-.prose-doc pre {
-	background: var(--vf-color-background-alt);
-	border: 1px solid var(--vf-color-border-low-contrast);
-	font-family: $font-monospace;
-	font-size: 0.8125rem;
-	line-height: 1.65;
-	margin: 0.75rem 0 1rem;
-	overflow-x: auto;
-	padding: 0.875rem 1rem;
-}
-
-.prose-doc pre code {
-	background: transparent;
-	font-size: inherit;
-	padding: 0;
-}
-
-.prose-doc blockquote {
-	border-left: 3px solid var(--vf-color-border-default);
-	color: var(--vf-color-text-muted);
-	margin: 0.75rem 0;
-	padding: 0.15rem 0 0.15rem 1rem;
-}
-
-.prose-doc blockquote p {
-	margin: 0;
-}
-
-.prose-doc table {
-	border-collapse: collapse;
-	font-size: 0.875rem;
-	margin: 0.75rem 0 1rem;
-	width: 100%;
-}
-
-.prose-doc thead th {
-	border-bottom: 1px solid var(--vf-color-border-default);
-	font-size: 0.75rem;
-	font-weight: 500;
-	overflow: visible;
-	padding: 0.5rem 0.75rem 0.5rem 0;
-	text-align: left;
-	text-overflow: clip;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
-.prose-doc tbody tr {
-	border-bottom: 1px solid var(--vf-color-border-low-contrast);
-}
-
-.prose-doc tbody td {
-	line-height: 1.6;
-	overflow: visible;
-	overflow-wrap: anywhere;
-	padding: 0.625rem 0.75rem 0.625rem 0;
-	text-overflow: clip;
-	vertical-align: baseline;
-}
-
-.prose-doc tbody td:first-child {
-	white-space: nowrap;
 }
 
 // ---------------------------------------------------------------------------
-// Spotify Share guide form
+// Forms / buttons
 // ---------------------------------------------------------------------------
+.p-button {
+	background: var(--bg-alt);
+	border: 1px solid var(--border);
+	color: var(--text);
+	cursor: pointer;
+	font: inherit;
+	padding: 0.2rem 0.6rem;
+}
+
 .dev-share-form {
-	margin: 1.5rem 0;
+	margin: 1rem 0;
 
-	fieldset {
-		margin: 0 0 0.5rem;
-	}
-
-	.dev-share-form__row {
+	&__row {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.4rem;
+		max-width: 34rem;
 	}
 
 	input {
-		background: var(--vf-color-background-default);
-		border: 1px solid var(--vf-color-border-default);
-		border-radius: 2px;
-		box-sizing: border-box;
-		color: var(--vf-color-text-default);
-		font-family: $font-monospace;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		color: var(--text);
+		flex: 1;
+		font-family: Consolas, 'Courier New', monospace;
 		font-size: 0.875rem;
-		height: 2.25rem;
-		margin: 0;
 		min-width: 0;
-		padding: 0 0.5rem;
-		width: 100%;
-
-		&:focus {
-			border-color: var(--vf-color-text-default);
-			outline: 2px solid var(--vf-color-focus);
-			outline-offset: -1px;
-		}
+		padding: 0.25rem 0.35rem;
 	}
 
-	.p-button {
-		flex: none;
-		height: 2.25rem;
-		margin: 0;
-		padding-bottom: 0;
-		padding-top: 0;
+	&__hint {
+		color: var(--muted);
+		font-size: 0.875rem;
+		margin: 0.35rem 0 0;
 	}
-
-	.dev-share-form__hint {
-		color: var(--vf-color-text-muted);
-		font-size: 0.8125rem;
-		margin: 0.5rem 0 0;
-		max-width: none;
-		padding-top: 0;
-	}
-}
-
-// Vanilla paragraphs/headings carry top padding and a max width; reset them
-// inside the custom speedtest widget.
-.speedtest p {
-	max-width: none;
-	padding-top: 0;
 }

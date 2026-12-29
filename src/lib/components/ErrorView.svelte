@@ -1,6 +1,4 @@
 <script lang="ts">
-	import CanonicalIcon from '#lib/ui/icon/CanonicalIcon.svelte';
-
 	export interface ErrorViewLabels {
 		notFoundTitle?: string;
 		genericTitle?: string;
@@ -24,32 +22,46 @@
 	const errorLabel = $derived(`HTTP ${status}`);
 </script>
 
-<div class="dashboard">
-	<section class="dashboard-card error-card" aria-labelledby="error-title">
-		<div class="error-card__heading">
-			<CanonicalIcon name={isNotFound ? 'information' : 'error-fill'} size={24} />
-			<h1 id="error-title">
-				{isNotFound
-					? (labels?.notFoundTitle ?? 'Page not found')
-					: (labels?.genericTitle ?? 'Something went wrong')}
-			</h1>
-		</div>
-		<p class="error-card__code">{errorLabel}</p>
+<section class="error" aria-labelledby="error-title">
+	<h1 id="error-title">
+		{isNotFound
+			? (labels?.notFoundTitle ?? 'Page not found')
+			: (labels?.genericTitle ?? 'Something went wrong')}
+	</h1>
+	<p class="error-code">{errorLabel}</p>
 
-		{#if isNotFound && pathname}
-			<p class="error-card__message">
-				{labels?.notFoundPrefix ?? 'The page '}
-				<code>{pathname}</code>
-				{labels?.notFoundSuffix ?? ' could not be found.'}
-			</p>
-		{:else}
-			<p class="error-card__message">
-				{message ?? labels?.unexpected ?? 'An unexpected error occurred.'}
-			</p>
-		{/if}
+	{#if isNotFound && pathname}
+		<p>
+			{labels?.notFoundPrefix ?? 'The page '}
+			<code>{pathname}</code>
+			{labels?.notFoundSuffix ?? ' could not be found.'}
+		</p>
+	{:else}
+		<p>{message ?? labels?.unexpected ?? 'An unexpected error occurred.'}</p>
+	{/if}
 
-		<div class="error-card__actions">
-			<a class="p-button" href={homeHref}>{labels?.backHome ?? 'Back to Home'}</a>
-		</div>
-	</section>
-</div>
+	<p><a href={homeHref}>{labels?.backHome ?? 'Back to Home'}</a></p>
+</section>
+
+<style>
+	.error {
+		margin: 0 auto;
+		max-width: 44rem;
+		padding: 1.5rem 0;
+	}
+
+	.error h1 {
+		font-size: 1.5rem;
+		margin: 0 0 0.25rem;
+	}
+
+	.error p {
+		margin: 0.5rem 0;
+		overflow-wrap: anywhere;
+	}
+
+	.error-code {
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+</style>

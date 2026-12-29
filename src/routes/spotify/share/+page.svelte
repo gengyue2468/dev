@@ -76,11 +76,6 @@
 		flex-direction: column;
 		justify-content: center;
 		min-height: 100dvh;
-
-		:global(.dashboard) {
-			margin: 0 auto;
-			max-width: 54rem;
-			width: 100%;
-		}
+		padding: 1rem;
 	}
 </style>
