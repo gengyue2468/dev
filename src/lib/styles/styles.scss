@@ -332,7 +332,14 @@ th {
 	}
 
 	table {
+		max-width: 100%;
+		table-layout: auto;
 		width: 100%;
+	}
+
+	th,
+	td {
+		overflow-wrap: anywhere;
 	}
 
 	:not(pre) > code {
@@ -359,10 +366,6 @@ th {
 		color: var(--muted);
 		margin-left: 0;
 		padding-left: 0.75rem;
-	}
-
-	tbody td:first-child {
-		white-space: nowrap;
 	}
 }
 
